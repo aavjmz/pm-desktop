@@ -43,8 +43,9 @@ build-dist.mjs     从网页版派生桌面版前端
 
 ### GitHub Actions（推荐）
 
-推一个 `v*` tag，或在 Actions 页面手动触发。产物是
-`项目里程碑指挥台-绿色版-win64.zip`。
+推一个 `v*` tag，或在 Actions 页面手动触发。每次都会产出
+`项目里程碑指挥台-程序包-win64.zip`。推送 tag 或手动勾选运行时选项时，
+还会产出独立的 WebView2 运行时包。首次部署时将两个包解压到同一位置。
 
 CI 做了三件值得说的事：
 - 数据层单元测试跑在 Linux 上，几十秒就能挡住会毁数据的改动，不用等 Windows runner
@@ -80,10 +81,16 @@ cd src-tauri; cargo build --release
 
 ## 测试
 
+使用 Node.js 22 和 Rust。首次运行时安装测试依赖及 Chromium。
+
 ```bash
-npm run test:core     # 数据层 16 个用例
-npm run dist && node ../scratchpad/desktop.js   # 桌面版端到端
+npm ci
+npx playwright install chromium
+npm run verify
 ```
+
+Linux 上缺少浏览器系统依赖时，可运行 `npx playwright install --with-deps chromium`。
+提交到 `main` 或创建拉取请求时，GitHub Actions 会运行同一套验证。
 
 端到端用例模拟 Tauri 的 IPC（行为与 Rust 端一致：读不到返回 null、不抛异常），
 覆盖：首次启动播种、新建项目落盘、**关掉重开后数据还在**、三个页签渲染、

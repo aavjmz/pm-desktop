@@ -10,5 +10,8 @@
     "build": "npm run dist && cd src-tauri && cargo build --release",
     "test:e2e": "node tests/e2e-desktop.cjs",
     "verify": "npm run test:core && npm run dist && npm run test:e2e"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
   }
 }
