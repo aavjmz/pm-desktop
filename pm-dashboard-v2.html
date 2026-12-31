@@ -403,7 +403,12 @@ input,select{font-family:inherit;}
 .timeline-table{
   background:var(--bg-panel);border:1px solid var(--grid-line);border-radius:10px;
   --tl-label-width:clamp(125px,27vw,234px);
+  --tl-lane-height:38px;
   overflow:auto;position:relative;max-height:clamp(250px,64vh,720px);
+}
+.timeline-table.tl-detail{--tl-lane-height:54px;}
+@media (max-width:720px){
+  .timeline-table.tl-detail{--tl-label-width:clamp(128px,38vw,234px);--tl-lane-height:62px;}
 }
 .timeline-table,.timeline-table .tl-track{cursor:grab;}
 .timeline-table.dragging{cursor:grabbing;user-select:none;}
@@ -434,7 +439,7 @@ input,select{font-family:inherit;}
    dependency connectors (a full-width sibling) kept drawing into the empty space. */
 .tl-row{display:flex;position:relative;z-index:2;border-bottom:1px solid var(--grid-line);pointer-events:none;
   width:calc(var(--tl-label-width) + var(--tl-track-width));min-width:100%;
-  height:39px;content-visibility:auto;contain-intrinsic-size:auto 38px;}
+  height:calc(var(--tl-lane-height) + 1px);content-visibility:auto;contain-intrinsic-size:auto var(--tl-lane-height);}
 .tl-row.group-header{height:34px;contain-intrinsic-size:auto 33px;}
 /* the header row carries the month ticks and the today marker — always keep it rendered */
 .tl-header-row{height:53px;content-visibility:visible;position:sticky;top:0;z-index:4;background:var(--bg-raised);}
@@ -451,8 +456,11 @@ button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
 .tl-label-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .tl-caret{color:var(--text-secondary);font-size:10px;flex:none;}
 .tl-task-label{padding-left:var(--tl-indent,0px);font-size:12px;}
-.tl-task-mark{flex:none;color:var(--accent-ok);font-size:10px;}
+.tl-task-mark{flex:none;align-self:flex-start;color:var(--accent-ok);font-size:10px;}
 .tl-task-copy{display:grid;min-width:0;line-height:1.25;}
+.tl-task-dates{display:flex;flex-wrap:wrap;column-gap:4px;font-size:11px;
+  color:var(--text-secondary);font-variant-numeric:tabular-nums;font-weight:600;}
+.tl-task-dates span{white-space:nowrap;}
 .tl-task-meta{font-size:10px;color:var(--text-secondary);}
 .tl-task-meta.alert{color:var(--accent-crit);}
 .swatch{width:9px;height:9px;border-radius:2px;flex:0 0 9px;}
@@ -463,14 +471,24 @@ button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
 .tl-track{position:relative;height:100%;width:var(--tl-track-width);flex:0 0 auto;
   background-image:linear-gradient(to right, var(--grid-line) 1px, transparent 1px);
   background-size:var(--week-w, 182px) 100%;background-position:var(--tl-week-offset) 0;}
+.tl-day-scale .tl-track{
+  background-image:linear-gradient(to right,var(--grid-line-strong) 1px,transparent 1px),
+    linear-gradient(to right,var(--grid-line) 1px,transparent 1px);
+  background-size:var(--week-w) 100%,var(--tl-day-width) 100%;
+  background-position:var(--tl-week-offset) 0,0 0;
+}
 .tl-row.group-header .tl-track{background:var(--bg-raised);}
 .tl-header-row .tl-track{background:transparent;}
 .tl-header-row .tl-label{background:var(--bg-raised);font-size:12px;font-weight:700;}
-.month-tick,.week-tick{position:absolute;height:25px;border-left:1px solid var(--grid-line-strong);
-  padding-left:5px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);
+.month-tick,.week-tick,.day-tick{position:absolute;height:25px;border-left:1px solid var(--grid-line-strong);
+  font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);
   display:flex;align-items:center;white-space:nowrap;}
 .month-tick{top:0;font-weight:700;color:var(--text-primary);}
-.week-tick{bottom:0;}
+.month-tick span{position:sticky;left:calc(var(--tl-label-width) + 5px);margin-left:5px;}
+.week-tick{bottom:0;padding-left:5px;}
+.day-tick{bottom:0;justify-content:center;width:var(--tl-day-width);font-variant-numeric:tabular-nums;pointer-events:auto;}
+.day-tick.is-today{color:var(--accent-ok);border-color:var(--accent-ok);font-weight:700;
+  background:color-mix(in srgb,var(--accent-ok) 13%,var(--bg-raised));}
 .today-tick{position:absolute;bottom:0;height:25px;border-left:1px solid var(--accent-ok);z-index:2;
   padding:4px 5px;color:var(--accent-ok);background:var(--bg-raised);font-size:10.5px;white-space:nowrap;}
 .tl-today-line{position:absolute;top:52px;bottom:0;left:calc(var(--tl-label-width) + var(--tl-today-offset));
@@ -495,9 +513,9 @@ button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
    does not force the whole timeline (every row, every track, the sticky labels) to be laid
    out again. The lane is already position:relative, so bars' offsetParent is unchanged and
    the dependency connectors measure the same geometry as before. */
-.lane{position:relative;height:38px;z-index:1;contain:layout style;}
+.lane{position:relative;height:var(--tl-lane-height);z-index:1;contain:layout style;}
 .bar{
-  position:absolute;top:6px;height:26px;border-radius:6px;pointer-events:auto;
+  position:absolute;top:50%;margin-top:-13px;height:26px;border-radius:6px;pointer-events:auto;
   display:flex;align-items:center;gap:4px;padding:0 6px;border:0;font-size:11px;font-weight:600;color:var(--bar-text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 1px 0 rgba(0,0,0,0.2) inset;transition:filter .12s, transform .12s;
@@ -507,7 +525,7 @@ button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
 .bar .bar-title{overflow:hidden;text-overflow:ellipsis;}
 .bar.short,.tl-detail .bar{padding:0;}
 .tl-detail .bar .ms-icon,.tl-detail .bar .bar-title,.bar.short .ms-icon,.bar.short .bar-title{display:none;}
-.tl-detail .bar:not(.is-milestone){top:10px;height:18px;}
+.tl-detail .bar:not(.is-milestone){margin-top:-9px;height:18px;}
 .tl-detail .bar.is-milestone{border-radius:3px;}
 .bar.status-done{opacity:0.55;}
 .bar.status-delayed{outline:2px dashed rgba(240,169,59,0.7);outline-offset:1px;}
@@ -3657,6 +3675,18 @@ function weekTicks(range, todayOffset){
   return html;
 }
 
+function dayTicks(range, today){
+  var html = "";
+  for(var date = range.start, x = 0; date <= range.end; date = addDays(date, 1), x += DAY_W){
+    var isToday = date === today;
+    var label = isToday ? "今天 " + date : date;
+    html += '<time class="day-tick' + (isToday ? ' is-today' : '') + '" datetime="' + date +
+      '" title="' + label + '" aria-label="' + label + '"' + (isToday ? ' aria-current="date"' : '') +
+      ' style="left:' + x + 'px;">' + Number(date.slice(-2)) + '</time>';
+  }
+  return html;
+}
+
 function passesFilter(m){
   if(state.filterStatus === "unfinished"){
     if(m.status === "done") return false;
@@ -3679,8 +3709,6 @@ function passesFilter(m){
    inside a skipped row forces it to lay out, which would undo the whole thing. So the
    connectors derive x/width from the same date arithmetic that positioned the bars, and
    take y from the row boxes, which are laid out even when their contents are skipped. */
-var TL_BAR_TOP = 6;          // .bar top within its lane
-var TL_BAR_H = 26;           // .bar height
 var tlPaint = null;          // { lanes: [{items,color}], range } — set by renderTimelineTab
 
 function tlBarX(m, range){ return daysBetween(range.start, m.start) * DAY_W; }
@@ -3715,8 +3743,19 @@ function tlBarHtml(m, color, range, cpm, cpActive, conflictIds){
     "状态：" + STATUS_LABEL[m.status];
   var icon = m.isMilestone ? '<span class="ms-icon" aria-hidden="true">◆</span>' : '';
   return '<button type="button" class="' + cls + '" style="left:' + left + 'px;width:' + width + 'px;background:' + color + ';" title="' + title +
-    '" aria-label="' + escapeHtml(m.title) + '" data-open-ms="' + escapeHtml(m.id) + '" data-task-id="' + escapeHtml(m.id) + '">' + icon +
+    '" aria-label="' + escapeHtml(m.title + " · " + m.start + " 至 " + m.end) + '" data-open-ms="' + escapeHtml(m.id) + '" data-task-id="' + escapeHtml(m.id) + '">' + icon +
     '<span class="bar-title">' + escapeHtml(m.title) + '</span></button>';
+}
+
+function timelineTaskDates(m){
+  var first = m.start.slice(0, 4) + "/" + fmtShort(m.start);
+  var html = '<time datetime="' + m.start + '">' + first + '</time>';
+  if(m.end !== m.start){
+    var last = fmtShort(m.end);
+    if(m.end.slice(0, 4) !== m.start.slice(0, 4)) last = m.end.slice(0, 4) + "/" + last;
+    html += '<span>至 <time datetime="' + m.end + '">' + last + '</time></span>';
+  }
+  return '<span class="tl-task-dates" aria-label="计划日期">' + html + '</span>';
 }
 
 function timelineTaskLabel(m, level, conflictIds){
@@ -3727,8 +3766,8 @@ function timelineTaskLabel(m, level, conflictIds){
     'px;" title="' + escapeHtml(m.title + " · " + meta + " · " + m.start + " 至 " + m.end) +
     '" data-open-ms="' + escapeHtml(m.id) + '">' +
     (m.isMilestone ? '<span class="tl-task-mark" aria-label="里程碑">◆</span>' : '') +
-    '<span class="tl-task-copy"><span class="tl-label-text">' + escapeHtml(m.title) +
-    '</span><span class="tl-label-text tl-task-meta' + (conflict ? ' alert' : '') + '">' + escapeHtml(meta) +
+    '<span class="tl-task-copy"><span class="tl-label-text">' + escapeHtml(m.title) + '</span>' + timelineTaskDates(m) +
+    '<span class="tl-label-text tl-task-meta' + (conflict ? ' alert' : '') + '">' + escapeHtml(meta) +
     '</span></span></button>';
 }
 
@@ -3781,12 +3820,18 @@ function renderTimelineTab(conflictsInfo){
     });
   }
 
-  var headerTicks = ticks.map(function(tk){
-    return '<div class="month-tick" style="left:' + tk.offset + 'px;">' + tk.label + '</div>';
+  var showDailyTicks = DAY_W >= 22;
+  var headerTicks = ticks.map(function(tk, index){
+    var nextOffset = index + 1 < ticks.length ? ticks[index + 1].offset : totalWidth;
+    return '<div class="month-tick" style="left:' + tk.offset + 'px;width:' + (nextOffset - tk.offset) + 'px;"><span>' +
+      tk.label + '</span></div>';
   }).join("");
-  var todayHtml = todayOffset !== null
-    ? '<div class="today-tick" style="left:' + todayOffset + 'px;">今天 ' + fmtShort(t) + '</div>'
-    : "";
+  if(showDailyTicks){
+    headerTicks += dayTicks(range, t);
+  } else {
+    headerTicks += weekTicks(range, todayOffset);
+    if(todayOffset !== null) headerTicks += '<div class="today-tick" style="left:' + todayOffset + 'px;">今天 ' + fmtShort(t) + '</div>';
+  }
 
   // Day-background stripes (weekend / holiday / makeup). These used to be repeated inside
   // every row's track, which multiplied one stripe per off-day by the number of rows — tens
@@ -3900,7 +3945,8 @@ function renderTimelineTab(conflictsInfo){
         badDateTasks.slice(0, 5).map(function(m){ return escapeHtml(projName(m.projectId)) + "·" + escapeHtml(m.title) + "（" + m.start + " ~ " + m.end + "）"; }).join("；") +
         (badDateTasks.length > 5 ? " 等" : "") + '，请到项目列表修正日期</div>'
       : '') +
-    '<div class="timeline-table' + (state.timelineCompact ? '' : ' tl-detail') + '" id="timelineTable" style="--week-w:' +
+    '<div class="timeline-table' + (state.timelineCompact ? '' : ' tl-detail') + (showDailyTicks ? ' tl-day-scale' : '') +
+      '" id="timelineTable" style="--tl-day-width:' + DAY_W + 'px;--week-w:' +
       (DAY_W * 7) + 'px;--tl-week-offset:' + (((8 - toDate(range.start).getDay()) % 7) * DAY_W) +
       'px;--tl-track-width:' + totalWidth + 'px;--tl-today-offset:' + (todayOffset || 0) + 'px;">' +
       dayBgLayer +
@@ -3908,7 +3954,7 @@ function renderTimelineTab(conflictsInfo){
       '<svg class="dep-svg" id="depSvg" width="' + totalWidth + '"></svg>' +
       '<div class="tl-row tl-header-row"><div class="tl-label">' +
         (state.groupBy === "project" ? '项目 / 任务' : '责任人 / 任务') +
-      '</div><div class="tl-track">' + headerTicks + weekTicks(range, todayOffset) + todayHtml + '</div></div>' +
+      '</div><div class="tl-track">' + headerTicks + '</div></div>' +
       rowsHtml +
     '</div>';
 
@@ -4072,7 +4118,7 @@ function drawDependencyLines(cpmIn){
     if(!info) continue;
     var rowEl = laneEl.parentElement ? laneEl.parentElement.parentElement : null;   // .lane -> .tl-track -> .tl-row
     if(!rowEl) continue;
-    var yMid = rowEl.offsetTop + TL_BAR_TOP + TL_BAR_H / 2;
+    var yMid = rowEl.offsetTop + rowEl.clientHeight / 2;
     for(var ii = 0; ii < info.items.length; ii++){
       var m = info.items[ii];
       geo[m.id] = { x: tlBarX(m, range), w: tlBarW(m, range), yMid: yMid };
