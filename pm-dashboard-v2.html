@@ -154,16 +154,18 @@ input,select{font-family:inherit;}
 .btn.small{padding:6px 11px;font-size:12.5px;}
 
 /* ===== stats strip ===== */
-.stats-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
-@media (max-width:640px){.stats-strip{grid-template-columns:1fr;}}
+.stats-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:12px;}
+@media (max-width:900px){.stats-strip{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:480px){.stats-strip{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .stat-card{
   background:var(--bg-panel);border:1px solid var(--grid-line);border-radius:10px;
-  padding:16px 18px;position:relative;overflow:hidden;
+  padding:10px 12px;position:relative;overflow:hidden;color:var(--text-primary);text-align:left;
 }
 .stat-card::after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;
   border-radius:50%;background:radial-gradient(circle, var(--stat-glow,rgba(62,214,181,.15)), transparent 70%);}
 .stat-label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;color:var(--text-secondary);text-transform:uppercase;}
-.stat-value{font-family:var(--font-mono);font-size:32px;font-weight:700;margin-top:6px;color:var(--text-primary);}
+.stat-value{display:block;font-family:var(--font-mono);font-size:25px;font-weight:700;margin-top:3px;color:var(--text-primary);}
+.stat-unit{color:var(--text-secondary);font-size:11px;}
 .stat-card.crit .stat-value{color:var(--accent-crit);}
 .stat-card.crit{--stat-glow:rgba(255,92,108,.18);}
 .stat-card.warn{--stat-glow:rgba(240,169,59,.18);}
@@ -180,32 +182,23 @@ input,select{font-family:inherit;}
 /* ===== stat detail panels ===== */
 .stat-detail{background:var(--bg-panel);border:1px solid var(--grid-line);border-radius:10px;padding:12px 16px;margin-bottom:12px;}
 .sd-title{font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:8px;}
-.sd-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;font-size:12.8px;cursor:pointer;transition:background .12s;}
+.sd-row{display:flex;align-items:center;gap:5px 9px;padding:7px 8px;border-radius:7px;font-size:12.8px;cursor:pointer;transition:background .12s;
+  width:100%;border:0;background:transparent;color:var(--text-primary);text-align:left;flex-wrap:wrap;}
 .sd-row:hover{background:var(--bg-raised);}
 .sd-name{font-weight:600;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sd-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sd-owner{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);flex:0 0 auto;}
+.sd-owner{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);}
 .sd-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);flex:0 0 auto;margin-left:auto;}
 .sd-empty{font-size:12.5px;color:var(--text-dim);padding:6px 8px;}
 
-/* ===== conflict panel ===== */
-.conflict-panel{border-radius:10px;padding:14px 18px;margin-bottom:22px;border:1px solid var(--grid-line);}
-.conflict-panel.clear{background:var(--bg-panel);color:var(--text-secondary);font-size:13.5px;
-  display:flex;align-items:center;gap:8px;}
-.conflict-panel.alert{background:var(--accent-crit-bg);border-color:rgba(255,92,108,0.5);}
-.conflict-panel.alert .conflict-title{
-  font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.12em;color:var(--accent-crit);
-  text-transform:uppercase;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;
-}
-.conflict-item{
-  font-size:13.5px;padding:9px 0;border-top:1px dashed rgba(255,92,108,0.28);line-height:1.6;
-}
-.conflict-item:first-of-type{border-top:none;}
-.conflict-item b{color:var(--text-primary);font-weight:600;}
-.conflict-item .tag{
-  display:inline-block;font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:4px;
-  background:rgba(255,92,108,0.18);color:var(--accent-crit);margin-right:4px;
-}
+.risk-overlap{padding:8px 0;border-top:1px solid var(--grid-line);}
+.risk-overlap-heading{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;
+  padding:2px 8px;font-size:12px;color:var(--accent-crit);}
+.risk-overlap-heading time{font-variant-numeric:tabular-nums;}
+.risk-detail-list{max-height:280px;overflow:auto;}
+.risk-detail-title{display:flex;align-items:baseline;gap:5px 10px;flex-wrap:wrap;font-size:12px;margin:0 0 6px;}
+.risk-detail-title small{font-size:11px;color:var(--text-secondary);font-weight:400;}
+.risk-task .sd-name{overflow-wrap:anywhere;white-space:normal;}
 
 /* ===== tabs ===== */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--grid-line);margin-bottom:18px;}
@@ -622,6 +615,16 @@ button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
 .modal-head{padding:18px 20px 6px;display:flex;justify-content:space-between;align-items:center;}
 .modal-head h2{font-size:16px;margin:0;}
 .modal-body{padding:6px 20px 20px;}
+.task-panel-backdrop{padding:0;justify-content:flex-end;background:rgba(6,9,13,.35);backdrop-filter:none;}
+.task-panel{display:flex;flex-direction:column;height:100%;max-height:none;max-width:450px;
+  border-radius:0;border-width:0 0 0 1px;overflow:hidden;}
+.task-panel .modal-head{flex:none;padding-bottom:12px;border-bottom:1px solid var(--grid-line);}
+.task-panel .modal-body{flex:1;overflow:auto;padding-top:14px;display:flex;flex-direction:column;}
+.task-panel .modal-body > *{flex-shrink:0;}
+.task-panel .modal-actions{position:sticky;bottom:-20px;padding:10px 0;background:var(--bg-panel);
+  border-top:1px solid var(--grid-line);margin-top:auto;}
+.task-child-links{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;}
+.field-row .field{min-width:0;}
 .field{margin-bottom:14px;}
 .field label{display:block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.08em;
   color:var(--text-secondary);text-transform:uppercase;margin-bottom:6px;}
@@ -636,7 +639,8 @@ button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
 .field input.locked{opacity:0.6;cursor:not-allowed;background:var(--bg-panel);}
 .deps-box{display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;border:1px solid var(--grid-line-strong);border-radius:8px;padding:6px;background:var(--bg-raised);}
 .deps-empty{font-size:12px;color:var(--text-dim);padding:8px 6px;text-align:center;}
-.dep-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12.5px;transition:background .1s;}
+.field .dep-item{display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border-radius:6px;
+  cursor:pointer;font-size:12.5px;letter-spacing:normal;text-transform:none;transition:background .1s;}
 .dep-item:hover{background:var(--bg-raised-2);}
 .dep-item.on{background:rgba(62,214,181,0.1);}
 .dep-check{width:18px;height:18px;flex:0 0 auto;border:1px solid var(--grid-line-strong);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent-ok);font-weight:700;}
@@ -791,7 +795,7 @@ var state = { projects: [], milestones: [], groupBy: "project", activeTab: "time
   projView: "board",
   zoom: "fit",                  // 时间线缩放：fit 自适应，或每日像素数（"26"/"8"/"3"）            // 项目列表的视图：board（看板）| list（列表）
   hideDoneTasks: false,         // 隐藏「已完成」任务（三个视图共用）
-  statOpen: { projects: false, month: false, conflicts: false } }; // filterType: all | milestone | task
+  openStat: null }; // filterType: all | milestone | task
 // mode: "dark" | "light" | "system" | "schedule"
 var themeSettings = { mode: "dark", dayStart: "07:00", nightStart: "19:00" };
 // date(YYYY-MM-DD) -> "holiday" (放假) | "workday" (调休上班)
@@ -1842,12 +1846,6 @@ function addDays(iso, n){ var d=toDate(iso); d.setDate(d.getDate()+n); return is
 function daysBetween(a,b){ return Math.round((toDate(b)-toDate(a))/86400000); }
 function fmtShort(s){ var d=toDate(s); return (d.getMonth()+1)+"/"+d.getDate(); }
 function monthStartISO(iso){ var d=toDate(iso); d.setDate(1); return isoOf(d); }
-function currentMonthRange(){
-  var d = new Date();
-  var start = new Date(d.getFullYear(), d.getMonth(), 1);
-  var end = new Date(d.getFullYear(), d.getMonth()+1, 0);
-  return { start: isoOf(start), end: isoOf(end) };
-}
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
 /* ---------- persistence ---------- */
@@ -2606,15 +2604,18 @@ function workdayGap(aISO, bISO){
 }
 
 /* ---------- conflict detection ---------- */
+function isOpenPlanningTask(task){
+  var project = getProject(task.projectId);
+  if(!project || task.status === "done") return false;
+  var status = projStatus(project);
+  return status === "in_progress" || status === "not_started";
+}
+
 function computeConflicts(){
-  var byOwner = {};
+  var byOwner = Object.create(null);
   state.milestones.forEach(function(m){
     var owner = (m.owner || "").trim();
-    if(!owner) return;
-    if(!m.start || !m.end) return;   // scheduling not set yet — can't conflict
-    // Archived / paused projects shouldn't raise staffing alarms.
-    var mp = getProject(m.projectId);
-    if(mp && (projStatus(mp) === "archived" || projStatus(mp) === "paused")) return;
+    if(!owner || !m.start || !m.end || !isOpenPlanningTask(m)) return;
     (byOwner[owner] = byOwner[owner] || []).push(m);
   });
   var conflicts = [];
@@ -2668,13 +2669,39 @@ function showToast(msg, isErr){
 }
 
 /* ---------- modal helpers ---------- */
-function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
-function openModalHTML(html){
+var taskPanelTrigger = null;
+function closeModal(){
+  var root = document.getElementById("modalRoot");
+  var wasTaskPanel = !!root.querySelector(".task-panel");
+  root.innerHTML = "";
+  if(!wasTaskPanel) return;
+  document.getElementById("app").inert = false;
+  var trigger = taskPanelTrigger;
+  taskPanelTrigger = null;
+  if(!trigger || !trigger.isConnected){
+    trigger = trigger && trigger.closest(".risk-task")
+      ? document.querySelector('#statsStrip [aria-expanded="true"]')
+      : document.querySelector(".tab.active");
+  }
+  if(trigger) trigger.focus({ preventScroll: true });
+}
+function openModalHTML(html, taskPanel){
   document.getElementById("modalRoot").innerHTML =
-    '<div class="modal-backdrop" id="modalBackdrop"><div class="modal">' + html + '</div></div>';
-  document.getElementById("modalBackdrop").addEventListener("click", function(e){
+    '<div class="modal-backdrop' + (taskPanel ? ' task-panel-backdrop' : '') + '" id="modalBackdrop"><div ' +
+    (taskPanel ? 'class="modal task-panel" role="dialog" aria-modal="true" aria-labelledby="taskPanelTitle"' : 'class="modal"') +
+    '>' + html + '</div></div>';
+  var backdrop = document.getElementById("modalBackdrop");
+  backdrop.addEventListener("click", function(e){
     if(e.target.id === "modalBackdrop") closeModal();
   });
+  if(taskPanel){
+    taskPanelTrigger = document.activeElement;
+    document.getElementById("app").inert = true;
+    backdrop.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ e.preventDefault(); closeModal(); }
+    });
+    document.getElementById("mClose").focus();
+  }
 }
 
 function openConfirm(message, onYes){
@@ -3219,6 +3246,8 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
     return '<option value="' + k + '"' + sel + '>' + STATUS_LABEL[k] + '</option>';
   }).join("");
   var heading = isEdit ? "编辑任务" : (isChild ? "新建子任务" : "新建里程碑");
+  var wasUnscheduled = isEdit && (!m.start || !m.end);
+  var dateRequired = wasUnscheduled ? "" : " *";
 
   // A task with children is scheduled by its subtree: owner, dates, workdays and status
   // are all derived, so the form shows them read-only rather than inviting edits that
@@ -3227,7 +3256,11 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
   var isParent = kidCount > 0;
   var ro = isParent ? " disabled" : "";
   var derivedNote = isParent
-    ? '<div class="parent-derived-note">本任务有 ' + kidCount + ' 个子任务，开始/结束日期、工时与状态由子任务推导，责任人由子任务承担，均不在此编辑。前置任务依赖仍可设置，将按推导出的日期排期。</div>'
+    ? '<div class="parent-derived-note">日期、工时和状态由子任务汇总。选择子任务可调整排期或责任人。' +
+      '<div class="task-child-links">' + childrenOf(m.id).map(function(child){
+        return '<button class="btn small" type="button" data-task-child="' + escapeHtml(child.id) + '">' +
+          escapeHtml(child.title) + '</button>';
+      }).join("") + '</div></div>'
     : '';
 
   // Parent context bar (child tasks only)
@@ -3254,8 +3287,8 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
       '</div></div>';
 
   openModalHTML(
-    '<div class="modal-head"><h2>' + heading + '</h2>' +
-      '<button class="btn ghost small" id="mClose">✕</button></div>' +
+    '<div class="modal-head"><h2 id="taskPanelTitle">' + heading + '</h2>' +
+      '<button class="btn ghost small" aria-label="关闭" id="mClose">✕</button></div>' +
     '<div class="modal-body">' +
       parentBar +
       '<div class="field"><label>所属项目 *</label><select id="fProj"' + (isChild ? " disabled" : "") + '>' + projOptions + '</select>' +
@@ -3263,14 +3296,14 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
       '<div class="field"><label>任务标题 *</label><input type="text" id="fTitle" value="' + escapeHtml(m.title) + '" placeholder="例如：SIL 仿真测试"></div>' +
       msField +
       derivedNote +
-      '<div class="field"><label>责任人' + (isParent ? '（由子任务承担）' : '') + '</label><input type="text" id="fOwner" value="' + escapeHtml(isParent ? "" : m.owner) + '" placeholder="例如：王工（用于检测人力冲突）"' + ro + '></div>' +
+      '<div class="field"><label for="fOwner">责任人' + (isParent ? '（由子任务承担）' : '') + '</label><input type="text" id="fOwner" value="' + escapeHtml(isParent ? "" : m.owner) + '" placeholder="例如：王工"' + ro + '></div>' +
       '<div class="field-row">' +
-        '<div class="field"><label>开始日期 *' + (isParent ? '（推导）' : '') + '</label><input type="date" id="fStart" value="' + m.start + '"' + ro + '></div>' +
-        '<div class="field"><label>结束日期 *' + (isParent ? '（推导）' : '') + '</label><input type="date" id="fEnd" value="' + m.end + '"' + ro + '></div>' +
+        '<div class="field"><label for="fStart">开始日期' + dateRequired + (isParent ? '（推导）' : '') + '</label><input type="date" id="fStart" value="' + escapeHtml(m.start) + '"' + ro + '></div>' +
+        '<div class="field"><label for="fEnd">结束日期' + dateRequired + (isParent ? '（推导）' : '') + '</label><input type="date" id="fEnd" value="' + escapeHtml(m.end) + '"' + ro + '></div>' +
       '</div>' +
       '<div class="field">' +
         '<label>工时（工作日）' + (isParent ? '（推导）' : '') + '</label>' +
-        '<input type="number" id="fWorkdays" min="1" step="1" value="' + (m.workdays || countWorkdays(m.start, m.end)) + '"' + ro + '>' +
+        '<input type="number" id="fWorkdays" min="1" step="1" value="' + (m.workdays || (wasUnscheduled ? 1 : countWorkdays(m.start, m.end))) + '"' + ro + '>' +
         '<div class="field-hint" id="fWorkHint">设置工时后自动按开始日期推算结束日期，自动跳过节假日与周末（调休上班日计为工作日）</div>' +
       '</div>' +
       '<div class="field" id="fDepsField">' +
@@ -3278,16 +3311,22 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
         '<div class="deps-box" id="fDepsBox"></div>' +
         '<div class="field-hint">选择需先完成的任务；本任务将自动从前置全部完成后的下一个工作日开始。前置改期时本任务及其下游会自动顺延。</div>' +
       '</div>' +
-      '<div class="field"><label>状态' + (isParent ? '（由子任务推导）' : '') + '</label><select id="fStatus"' + ro + '>' + statusOptions + '</select></div>' +
-      '<div class="field-error" id="fErr"></div>' +
+      '<div class="field"><label for="fStatus">状态' + (isParent ? '（由子任务推导）' : '') + '</label><select id="fStatus"' + ro + '>' + statusOptions + '</select></div>' +
+      '<div class="field-error" role="alert" id="fErr"></div>' +
       '<div class="modal-actions">' +
         (isEdit ? '<button class="btn danger" id="mDelete" style="margin-right:auto;">删除</button>' : '') +
         '<button class="btn" id="mCancel">取消</button>' +
         '<button class="btn primary" id="mSave">保存</button>' +
       '</div>' +
-    '</div>'
+    '</div>', isEdit
   );
 
+  document.getElementById("modalRoot").querySelectorAll("[data-task-child]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var child = getTask(btn.getAttribute("data-task-child"));
+      if(child){ closeModal(); openMilestoneModal(child); }
+    });
+  });
   var chosenParentId = m.parentId || null;
   var clearParentBtn = document.getElementById("fClearParent");
   if(clearParentBtn){
@@ -3452,13 +3491,17 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
     var end = document.getElementById("fEnd").value;
     var status = document.getElementById("fStatus").value;
     var err = document.getElementById("fErr");
-    if(!title || !start || !end){
-      err.textContent = "请填写标题、开始日期与结束日期"; err.style.display = "block"; return;
+    if(!title){
+      err.textContent = "请填写任务标题"; err.style.display = "block"; return;
     }
-    if(end < start){
+    var keepUnscheduled = wasUnscheduled && ((!start && !end) || (start === (m.start || "") && end === (m.end || "")));
+    if((!start || !end) && !keepUnscheduled){
+      err.textContent = "请填写开始日期与结束日期"; err.style.display = "block"; return;
+    }
+    if(start && end && end < start){
       err.textContent = "结束日期不能早于开始日期"; err.style.display = "block"; return;
     }
-    var workdays = countWorkdays(start, end);
+    var workdays = start && end ? countWorkdays(start, end) : Math.max(1, parseInt(elWork.value, 10) || 1);
     // Child tasks inherit the parent's project and can never be milestones.
     if(chosenParentId){
       var pt = getTask(chosenParentId);
@@ -3493,142 +3536,123 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
 }
 
 /* ---------- render: stats ---------- */
+var STAT_LIST_CAP = 12;
+var statDetailLimit = STAT_LIST_CAP;
+
 function renderStats(conflictsInfo){
-  var monthRange = currentMonthRange();
-  var monthTasks = state.milestones.filter(function(m){
-    return m.status !== "done" && m.start && m.end && m.start <= monthRange.end && m.end >= monthRange.start;
+  var today = todayISO();
+  var soon = addDays(today, 6);
+  var overdue = [], upcoming = [], unassigned = [], unscheduled = [];
+  state.milestones.forEach(function(task){
+    if(!isOpenPlanningTask(task)) return;
+    var dated = task.start && task.end;
+    if(task.isMilestone && dated && task.end >= today && task.end <= soon) upcoming.push(task);
+    // Parent tasks inherit their dates and responsibility from the work below them.
+    if(childrenOf(task.id).length) return;
+    if(dated && task.end < today) overdue.push(task);
+    if(!(task.owner || "").trim()) unassigned.push(task);
+    if(!dated) unscheduled.push(task);
   });
-  var activeProjectList = state.projects.filter(function(p){
-    return projStatus(p) === "in_progress";
-  });
+  function byDue(a,b){ return (a.end || "").localeCompare(b.end || ""); }
+  var projects = state.projects.filter(function(p){ return projStatus(p) === "in_progress"; });
+  var stats = {
+    projects: { label: "进行中项目", items: projects, unit: "个", detail: "共 " + state.projects.length + " 个项目" },
+    overdue: { label: "逾期任务", items: overdue.sort(byDue), unit: "项", tone: "crit", detail: "未完成且计划结束日期已过" },
+    upcoming: { label: "近期里程碑", items: upcoming.sort(byDue), unit: "项", tone: "warn", detail: today + " 至 " + soon + " 到期" },
+    unassigned: { label: "未分配任务", items: unassigned, unit: "项", tone: "warn" },
+    unscheduled: { label: "未排期任务", items: unscheduled, unit: "项", tone: "warn" },
+    conflicts: { label: "排期重叠", items: conflictsInfo.conflicts, unit: "对", tone: "crit", detail: "同一责任人负责的未完成任务日期重叠" }
+  };
+  var strip = document.getElementById("statsStrip");
+  strip.innerHTML = Object.keys(stats).map(function(key){
+    var stat = stats[key];
+    var open = state.openStat === key;
+    var tone = stat.items.length && stat.tone ? " " + stat.tone : "";
+    return '<button type="button" class="stat-card clickable' + tone + (open ? " open" : "") + '" data-stat="' + key +
+      '" aria-controls="conflictPanel" aria-expanded="' + open + '">' +
+      '<span class="stat-label">' + stat.label + '<span class="stat-chev' + (open ? " open" : "") + '" aria-hidden="true">▾</span></span>' +
+      '<span class="stat-value">' + stat.items.length + ' <span class="stat-unit">' + stat.unit + '</span></span></button>';
+  }).join("");
 
-  function chev(open){ return '<span class="stat-chev' + (open ? " open" : "") + '">▾</span>'; }
-
-  var html =
-    '<div class="stat-card clickable' + (state.statOpen.projects ? " open" : "") + '" data-stat="projects">' +
-      '<div class="stat-label">进行中项目' + chev(state.statOpen.projects) + '</div>' +
-      '<div class="stat-value">' + activeProjectList.length + ' <span style="font-size:14px;color:var(--text-dim);">/ ' + state.projects.length + '</span></div></div>' +
-    '<div class="stat-card warn clickable' + (state.statOpen.month ? " open" : "") + '" data-stat="month">' +
-      '<div class="stat-label">本月待关注里程碑' + chev(state.statOpen.month) + '</div>' +
-      '<div class="stat-value">' + monthTasks.length + '</div></div>' +
-    '<div class="stat-card clickable ' + (conflictsInfo.conflicts.length ? "crit" : "") + (state.statOpen.conflicts ? " open" : "") + '" data-stat="conflicts">' +
-      '<div class="stat-label">人力资源冲突' + chev(state.statOpen.conflicts) + '</div>' +
-      '<div class="stat-value">' + conflictsInfo.conflicts.length + '</div></div>';
-  document.getElementById("statsStrip").innerHTML = html;
-
-  document.querySelectorAll(".stat-card.clickable").forEach(function(card){
+  strip.querySelectorAll("[data-stat]").forEach(function(card){
     card.addEventListener("click", function(){
       var key = card.getAttribute("data-stat");
-      state.statOpen[key] = !state.statOpen[key];
+      state.openStat = state.openStat === key ? null : key;
+      statDetailLimit = STAT_LIST_CAP;
       renderStats(conflictsInfo);
-      renderStatDetails(conflictsInfo, monthTasks, activeProjectList);
+      strip.querySelector('[data-stat="' + key + '"]').focus({ preventScroll: true });
     });
   });
-  renderStatDetails(conflictsInfo, monthTasks, activeProjectList);
+  renderStatDetails(stats);
 }
 
-// Detail panels shown under the stats strip for whichever cards are expanded.
-// How many rows each expandable stat panel renders before collapsing the rest behind a
-// "show all" button. These lists grow with the square of the plan's size (conflicts are
-// pairs), and rendering thousands of rows on every re-render was the single largest cost
-// once several dozen projects were loaded — in every tab, not just the timeline.
-var STAT_LIST_CAP = 12;
-var statShowAll = { month: false, conflicts: false };
-function renderStatDetails(conflictsInfo, monthTasks, activeProjectList){
+function riskTaskRow(task){
+  var dates = task.start && task.end
+    ? (task.start === task.end ? task.start : task.start + " 至 " + task.end)
+    : "未排期";
+  return '<button type="button" class="sd-row risk-task" data-open-task="' + escapeHtml(task.id) + '">' +
+    '<span class="sd-name">' + (task.isMilestone ? '<span class="ms-tag" aria-hidden="true">◆</span>' : '') + escapeHtml(task.title) + '</span>' +
+    '<span class="sd-sub">' + escapeHtml(projName(task.projectId)) + '</span>' +
+    '<span class="sd-owner">' + escapeHtml(task.owner || (childrenOf(task.id).length ? "由子任务负责" : "未分配")) + '</span>' +
+    '<span class="sd-meta">' + escapeHtml(dates) + '</span></button>';
+}
+
+function riskOverlapRow(pair){
+  var start = pair.a.start > pair.b.start ? pair.a.start : pair.b.start;
+  var end = pair.a.end < pair.b.end ? pair.a.end : pair.b.end;
+  start = escapeHtml(start);
+  end = escapeHtml(end);
+  return '<div class="risk-overlap"><div class="risk-overlap-heading"><b>' + escapeHtml(pair.owner) + '</b><span>重叠 <time datetime="' +
+    start + '">' + start + '</time>' + (start !== end ? ' 至 <time datetime="' + end + '">' + end + '</time>' : '') + '</span></div>' +
+    riskTaskRow(pair.a) + riskTaskRow(pair.b) + '</div>';
+}
+
+function renderStatDetails(stats){
   var root = document.getElementById("conflictPanel");
-  if(!root) return;
-  var out = "";
-  function moreBtn(key, total, shown){
-    return '<button class="btn ghost small sd-more" data-stat-more="' + key + '">显示全部 ' +
-      total + ' 条（当前显示 ' + shown + ' 条）</button>';
+  var key = state.openStat;
+  if(!key){
+    root.innerHTML = "";
+    delete root.dataset.statDetail;
+    return;
   }
-
-  // --- 进行中项目 ---
-  if(state.statOpen.projects){
-    if(activeProjectList.length === 0){
-      out += '<div class="stat-detail"><div class="sd-title">进行中项目</div><div class="sd-empty">暂无进行中的项目</div></div>';
-    } else {
-      // one pass over the tasks instead of two filters per project
-      var tally = Object.create(null);
-      state.milestones.forEach(function(m){
-        var t = tally[m.projectId] || (tally[m.projectId] = { open: 0, total: 0 });
-        t.total++;
-        if(m.status !== "done") t.open++;
-      });
-      var rows = activeProjectList.map(function(p){
-        var cnt = tally[p.id] || { open: 0, total: 0 };
-        var open = cnt.open, total = cnt.total;
-        var sub = [p.client, p.platform].filter(Boolean).join(" · ");
-        return '<div class="sd-row" data-goto-proj="' + p.id + '">' +
-          '<span class="swatch" style="background:' + p.color + '"></span>' +
-          '<span class="sd-name">' + escapeHtml(p.name) + '</span>' +
-          (sub ? '<span class="sd-sub">' + escapeHtml(sub) + '</span>' : '') +
-          '<span class="sd-meta"><span class="proj-status-badge ps-' + projStatus(p) + '">' + PROJ_STATUS_LABEL[projStatus(p)] + '</span> ' + open + ' 个未完成 / 共 ' + total + '</span></div>';
-      }).join("");
-      out += '<div class="stat-detail"><div class="sd-title">进行中项目（' + activeProjectList.length + '）</div>' + rows + '</div>';
-    }
+  var list = root.querySelector(".risk-detail-list");
+  var scroll = list && root.dataset.statDetail === key ? list.scrollTop : 0;
+  root.dataset.statDetail = key;
+  var stat = stats[key];
+  var shown = stat.items.slice(0, statDetailLimit);
+  var rows;
+  if(key === "projects"){
+    rows = shown.map(function(project){
+      var tasks = tasksOfProject(project.id);
+      var open = tasks.filter(function(task){ return task.status !== "done"; }).length;
+      return '<button type="button" class="sd-row" data-goto-proj="' + escapeHtml(project.id) + '">' +
+        '<span class="swatch" style="background:' + project.color + '"></span>' +
+        '<span class="sd-name">' + escapeHtml(project.name) + '</span>' +
+        '<span class="sd-meta">' + open + ' 个未完成 / 共 ' + tasks.length + '</span></button>';
+    }).join("");
+  } else {
+    rows = shown.map(key === "conflicts" ? riskOverlapRow : riskTaskRow).join("");
   }
+  var remaining = stat.items.length - shown.length;
+  root.innerHTML = '<div class="stat-detail"><h2 class="risk-detail-title" id="riskDetailTitle">' +
+    '<span>' + stat.label + ' · ' + stat.items.length + ' ' + stat.unit + '</span>' +
+    (stat.detail ? '<small>' + stat.detail + '</small>' : '') + '</h2>' +
+    (shown.length ? '<div class="risk-detail-list" role="group" aria-labelledby="riskDetailTitle">' + rows + '</div>' :
+      '<div class="sd-empty" role="status">当前没有' + stat.label + '</div>') +
+    (remaining ? '<button type="button" class="btn ghost small sd-more" data-stat-more>再显示 ' +
+      Math.min(remaining, STAT_LIST_CAP) + ' 条（剩余 ' + remaining + ' 条）</button>' : '') + '</div>';
 
-  // --- 本月待关注里程碑 ---
-  if(state.statOpen.month){
-    if(monthTasks.length === 0){
-      out += '<div class="stat-detail"><div class="sd-title">本月待关注里程碑</div><div class="sd-empty">本月没有待关注的里程碑</div></div>';
-    } else {
-      var sorted = monthTasks.slice().sort(function(a,b){ return a.end < b.end ? -1 : (a.end > b.end ? 1 : 0); });
-      var mCapped = statShowAll.month ? sorted : sorted.slice(0, STAT_LIST_CAP);
-      var mrows = mCapped.map(function(m){
-        return '<div class="sd-row" data-open-task="' + m.id + '">' +
-          '<span class="pill ' + m.status + '">' + STATUS_LABEL[m.status] + '</span>' +
-          '<span class="sd-name">' + (m.isMilestone ? '<span class="ms-tag">◆</span>' : '') + escapeHtml(m.title) + '</span>' +
-          '<span class="sd-sub">' + escapeHtml(projName(m.projectId)) + '</span>' +
-          (m.owner ? '<span class="sd-owner">' + escapeHtml(m.owner) + '</span>' : '') +
-          '<span class="sd-meta">' + fmtShort(m.start) + '–' + fmtShort(m.end) + '</span></div>';
-      }).join("");
-      out += '<div class="stat-detail"><div class="sd-title">本月待关注里程碑（' + monthTasks.length + '）</div>' + mrows +
-        (sorted.length > mCapped.length ? moreBtn("month", sorted.length, mCapped.length) : '') + '</div>';
-    }
-  }
-
-  // --- 人力资源冲突 ---
-  if(state.statOpen.conflicts){
-    if(conflictsInfo.conflicts.length === 0){
-      out += '<div class="conflict-panel clear">✓ 当前没有检测到人力资源冲突</div>';
-    } else {
-      var allC = conflictsInfo.conflicts;
-      var cCapped = statShowAll.conflicts ? allC : allC.slice(0, STAT_LIST_CAP);
-      var items = cCapped.map(function(c){
-        return '<div class="conflict-item"><span class="tag">冲突</span><b>' + escapeHtml(c.owner) + '</b> 同时负责 ' +
-          '「' + escapeHtml(projName(c.a.projectId)) + ' · ' + escapeHtml(c.a.title) + '」(' + fmtShort(c.a.start) + '–' + fmtShort(c.a.end) + ') 与 ' +
-          '「' + escapeHtml(projName(c.b.projectId)) + ' · ' + escapeHtml(c.b.title) + '」(' + fmtShort(c.b.start) + '–' + fmtShort(c.b.end) + ')，建议重新安排人力</div>';
-      }).join("");
-      out += '<div class="conflict-panel alert"><div class="conflict-title">⚠ 检测到 ' + allC.length + ' 处人力冲突</div>' + items +
-        (allC.length > cCapped.length ? moreBtn("conflicts", allC.length, cCapped.length) : '') + '</div>';
-    }
-  }
-
-  root.innerHTML = out;
-
-  root.querySelectorAll("[data-stat-more]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      statShowAll[btn.getAttribute("data-stat-more")] = true;
-      renderStatDetails(conflictsInfo, monthTasks, activeProjectList);
+  list = root.querySelector(".risk-detail-list");
+  if(list) list.scrollTop = scroll;
+  var more = root.querySelector("[data-stat-more]");
+  if(more){
+    more.addEventListener("click", function(){
+      statDetailLimit += STAT_LIST_CAP;
+      renderStatDetails(stats);
+      var target = root.querySelector("[data-stat-more]") || root.querySelector(".risk-detail-list button:last-child");
+      if(target) target.focus({ preventScroll: true });
     });
-  });
-
-  // clicking a project row jumps to the projects tab
-  root.querySelectorAll("[data-goto-proj]").forEach(function(el){
-    el.addEventListener("click", function(){
-      state.activeTab = "projects";
-      renderAll();
-    });
-  });
-  // clicking a milestone row opens its editor
-  root.querySelectorAll("[data-open-task]").forEach(function(el){
-    el.addEventListener("click", function(){
-      var m = getTask(el.getAttribute("data-open-task"));
-      if(m) openMilestoneModal(m);
-    });
-  });
+  }
 }
 
 /* ---------- render: timeline tab ---------- */
@@ -4470,7 +4494,7 @@ function renderOwnersTab(conflictsInfo){
         '<span class="swatch" style="background:' + projColor(m.projectId) + '"></span>' +
         '<span class="ms-title">' + (m.isMilestone ? '<span class="ms-tag">◆</span>' : '') + escapeHtml(projName(m.projectId)) + ' · ' + escapeHtml(m.title) + '</span>' +
         '<span class="pill ' + m.status + '">' + STATUS_LABEL[m.status] + '</span>' +
-        '<span class="ms-dates">' + fmtShort(m.start) + '–' + fmtShort(m.end) + '</span>' +
+        '<span class="ms-dates">' + (m.start && m.end ? fmtShort(m.start) + '–' + fmtShort(m.end) : '未排期') + '</span>' +
         (isConflict ? '<span style="color:var(--accent-crit);font-size:12px;">⚠ 冲突</span>' : '') +
         '</div>';
     }).join("");
@@ -4498,6 +4522,23 @@ function renderAll(){
 }
 
 /* ---------- top-level events ---------- */
+document.getElementById("conflictPanel").addEventListener("click", function(e){
+  var taskLink = e.target.closest("[data-open-task]");
+  if(taskLink){
+    var task = getTask(taskLink.getAttribute("data-open-task"));
+    if(task){
+      taskLink.focus({ preventScroll: true });
+      openMilestoneModal(task);
+    }
+    return;
+  }
+  if(e.target.closest("[data-goto-proj]")){
+    state.activeTab = "projects";
+    renderAll();
+    document.querySelector(".tab.active").focus({ preventScroll: true });
+  }
+});
+
 // One delegated click handler for every task opener in every view. Binding a listener per
 // bar / per row used to mean thousands of listeners attached on each re-render.
 document.getElementById("tabContent").addEventListener("click", function(e){
