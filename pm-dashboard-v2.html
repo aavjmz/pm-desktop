@@ -402,15 +402,22 @@ input,select{font-family:inherit;}
 
 .timeline-table{
   background:var(--bg-panel);border:1px solid var(--grid-line);border-radius:10px;
-  overflow-x:auto;overflow-y:hidden;position:relative;
+  --tl-label-width:clamp(125px,27vw,234px);
+  overflow:auto;position:relative;max-height:clamp(250px,64vh,720px);
 }
-.timeline-table{cursor:grab;}
+.timeline-table,.timeline-table .tl-track{cursor:grab;}
 .timeline-table.dragging{cursor:grabbing;user-select:none;}
-.timeline-table.dragging .bar{pointer-events:none;}
+.timeline-table.dragging .tl-track{cursor:grabbing;}
+.timeline-toolbar{display:grid;gap:8px;margin-bottom:10px;}
+.timeline-toolbar-line{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;}
+.timeline-toolbar-line + .timeline-toolbar-line{border-top:1px solid var(--grid-line);padding-top:8px;}
+.timeline-summary{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px;font-size:12px;color:var(--text-secondary);}
+.timeline-summary b{color:var(--text-primary);}
+.timeline-summary time{font-variant-numeric:tabular-nums;}
 .btn.is-disabled{opacity:0.45;cursor:not-allowed;}
 .btn.ghost.on{color:var(--accent-ok);border-color:var(--accent-ok);background:rgba(62,214,181,0.1);}
 .btn.is-disabled:hover{border-color:var(--grid-line-strong);background:transparent;}
-.dep-svg{position:absolute;top:0;z-index:2;pointer-events:none;overflow:visible;}
+.dep-svg{position:absolute;top:0;left:var(--tl-label-width);z-index:1;pointer-events:none;overflow:visible;}
 .dep-svg path{pointer-events:stroke;}
 /* content-visibility lets the browser skip layout entirely for rows scrolled out of view.
    This is what keeps a many-project timeline responsive: all the bars stay in the DOM (so
@@ -418,43 +425,56 @@ input,select{font-family:inherit;}
    contain-intrinsic-size tells it what to reserve meanwhile; `auto` means it remembers the
    real size once a row has been rendered, so the scroll height converges exactly. */
 /* width:max-content is load-bearing, not cosmetic. The row is a flex container holding the
-   172px label plus a track that can be many thousands of pixels wide. Left to size itself
+   fixed label plus a track that can be many thousands of pixels wide. Left to size itself
    it took the scroll container's width and let the track overflow, so the row's own box
    covered only the first screenful. Two things then broke once the timeline was scrolled
    past that point: the sticky label column had nothing left to stick within and slid away,
    and — because the row's box no longer intersected the viewport — content-visibility
    judged the whole row off-screen and skipped it, so every bar in it vanished while the
    dependency connectors (a full-width sibling) kept drawing into the empty space. */
-.tl-row{display:flex;border-bottom:1px solid var(--grid-line);
-  width:var(--row-w, max-content);min-width:100%;
-  content-visibility:auto;contain-intrinsic-size:auto 38px;}
-.tl-row.group-header{contain-intrinsic-size:auto 39px;}
+.tl-row{display:flex;position:relative;z-index:2;border-bottom:1px solid var(--grid-line);pointer-events:none;
+  width:calc(var(--tl-label-width) + var(--tl-track-width));min-width:100%;
+  height:39px;content-visibility:auto;contain-intrinsic-size:auto 38px;}
+.tl-row.group-header{height:34px;contain-intrinsic-size:auto 33px;}
 /* the header row carries the month ticks and the today marker — always keep it rendered */
-.tl-header-row{content-visibility:visible;}
+.tl-header-row{height:53px;content-visibility:visible;position:sticky;top:0;z-index:4;background:var(--bg-raised);}
 .tl-row:last-child{border-bottom:none;}
 .tl-label{
-  position:sticky;left:0;z-index:3;width:172px;flex:0 0 172px;background:var(--bg-panel);
-  padding:10px 14px;display:flex;align-items:center;gap:8px;border-right:1px solid var(--grid-line);
+  position:sticky;left:0;z-index:3;width:var(--tl-label-width);flex:0 0 var(--tl-label-width);background:var(--bg-panel);
+  padding:0 9px;display:flex;align-items:center;gap:6px;border-right:1px solid var(--grid-line-strong);pointer-events:auto;
 }
-.tl-row.group-header .tl-label{background:var(--bg-raised);font-weight:700;font-size:13px;}
+.tl-row.group-header .tl-label{background:var(--bg-raised);font-weight:700;font-size:12px;}
+.tl-group-toggle,.tl-task-label{display:flex;align-items:center;gap:6px;width:100%;min-width:0;
+  background:none;border:0;color:inherit;font:inherit;text-align:left;padding:3px 0;}
+button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
+.tl-group-toggle:focus-visible,.tl-task-label:focus-visible,.bar:focus-visible{outline:2px solid var(--accent-ok);outline-offset:1px;}
+.tl-label-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tl-caret{color:var(--text-secondary);font-size:10px;flex:none;}
+.tl-task-label{padding-left:var(--tl-indent,0px);font-size:12px;}
+.tl-task-mark{flex:none;color:var(--accent-ok);font-size:10px;}
+.tl-task-copy{display:grid;min-width:0;line-height:1.25;}
+.tl-task-meta{font-size:10px;color:var(--text-secondary);}
+.tl-task-meta.alert{color:var(--accent-crit);}
 .swatch{width:9px;height:9px;border-radius:2px;flex:0 0 9px;}
 .tl-label .cnt{font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);margin-left:auto;}
 /* flex:0 0 auto so the track keeps the width it declares. As a default flex item it was
    shrunk to the container's width, which left the week grid lines and the group-header
    background covering only the first screenful of a scrolled timeline. */
-.tl-track{position:relative;height:100%;flex:0 0 auto;
+.tl-track{position:relative;height:100%;width:var(--tl-track-width);flex:0 0 auto;
   background-image:linear-gradient(to right, var(--grid-line) 1px, transparent 1px);
-  background-size:var(--week-w, 182px) 100%;background-position:0 0;}
+  background-size:var(--week-w, 182px) 100%;background-position:var(--tl-week-offset) 0;}
 .tl-row.group-header .tl-track{background:var(--bg-raised);}
-.tl-header-row .tl-track{height:34px;background:transparent;}
-.tl-header-row .tl-label{background:var(--bg-panel);}
-.month-tick{position:absolute;top:0;height:100%;border-left:1px solid var(--grid-line-strong);
-  padding-left:6px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);
+.tl-header-row .tl-track{background:transparent;}
+.tl-header-row .tl-label{background:var(--bg-raised);font-size:12px;font-weight:700;}
+.month-tick,.week-tick{position:absolute;height:25px;border-left:1px solid var(--grid-line-strong);
+  padding-left:5px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);
   display:flex;align-items:center;white-space:nowrap;}
-.today-tick{position:absolute;top:0;height:100%;display:flex;align-items:center;z-index:2;}
-.today-tick .line{width:1px;height:100%;background:var(--accent-ok);opacity:0.55;}
-.today-tick .label{position:absolute;top:2px;left:4px;font-family:var(--font-mono);font-size:9.5px;
-  color:var(--accent-ok);background:rgba(62,214,181,0.12);padding:1px 5px;border-radius:3px;white-space:nowrap;}
+.month-tick{top:0;font-weight:700;color:var(--text-primary);}
+.week-tick{bottom:0;}
+.today-tick{position:absolute;bottom:0;height:25px;border-left:1px solid var(--accent-ok);z-index:2;
+  padding:4px 5px;color:var(--accent-ok);background:var(--bg-raised);font-size:10.5px;white-space:nowrap;}
+.tl-today-line{position:absolute;top:52px;bottom:0;left:calc(var(--tl-label-width) + var(--tl-today-offset));
+  width:1px;background:var(--accent-ok);opacity:.5;pointer-events:none;z-index:1;}
 /* One shared stripe layer for the whole timeline, sitting above the rows' own backgrounds
    but below the lanes (equal z-index, earlier in the DOM) and below the sticky label column. */
 .sd-more{margin-top:8px;}
@@ -465,7 +485,7 @@ input,select{font-family:inherit;}
 .proj-card{content-visibility:auto;contain-intrinsic-size:auto 480px;}
 .owner-panel{content-visibility:auto;contain-intrinsic-size:auto 320px;}
 .pl-table-wrap{contain:layout style;}
-.day-bg-layer{position:absolute;top:0;bottom:0;left:172px;z-index:1;pointer-events:none;}
+.day-bg-layer{position:absolute;top:0;bottom:0;left:var(--tl-label-width);z-index:1;pointer-events:none;}
 .day-bg{position:absolute;top:0;height:100%;z-index:0;pointer-events:none;}
 .day-bg.weekend{background:var(--daybg-weekend);}
 .day-bg.holiday{background:var(--daybg-holiday);}
@@ -477,13 +497,18 @@ input,select{font-family:inherit;}
    the dependency connectors measure the same geometry as before. */
 .lane{position:relative;height:38px;z-index:1;contain:layout style;}
 .bar{
-  position:absolute;top:6px;height:26px;border-radius:6px;
-  display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:var(--bar-text);
+  position:absolute;top:6px;height:26px;border-radius:6px;pointer-events:auto;
+  display:flex;align-items:center;gap:4px;padding:0 6px;border:0;font-size:11px;font-weight:600;color:var(--bar-text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 1px 0 rgba(0,0,0,0.2) inset;transition:filter .12s, transform .12s;
 }
 .bar:hover{filter:brightness(1.12);transform:translateY(-1px);}
-.bar .dot{width:5px;height:5px;border-radius:50%;background:rgba(0,0,0,0.35);margin-right:6px;flex:0 0 5px;}
+.bar .ms-icon{flex:none;}
+.bar .bar-title{overflow:hidden;text-overflow:ellipsis;}
+.bar.short,.tl-detail .bar{padding:0;}
+.tl-detail .bar .ms-icon,.tl-detail .bar .bar-title,.bar.short .ms-icon,.bar.short .bar-title{display:none;}
+.tl-detail .bar:not(.is-milestone){top:10px;height:18px;}
+.tl-detail .bar.is-milestone{border-radius:3px;}
 .bar.status-done{opacity:0.55;}
 .bar.status-delayed{outline:2px dashed rgba(240,169,59,0.7);outline-offset:1px;}
 .bar.conflict{
@@ -496,16 +521,12 @@ input,select{font-family:inherit;}
 /* Zoomed out far enough that a bar is only a few pixels wide: labels and the conflict glyph
    would overflow into neighbouring bars, so the bar becomes a plain block. The tooltip still
    carries everything, and the row is still clickable. */
-.tl-dense .bar{padding:0 2px;font-size:0;border-radius:3px;box-shadow:none;}
-.tl-dense .bar .ms-icon,.tl-dense .bar .dot,.tl-dense .bar .dep-mark{display:none;}
-.tl-dense .bar.conflict::after{content:none;}
-.tl-dense .bar:hover{transform:none;}
+.bar.short{border-radius:2px;box-shadow:none;}
+.tl-detail .bar.conflict::after,.bar.short.conflict::after{content:none;}
+.bar.short:hover{transform:none;}
 .tl-zoom{display:flex;align-items:center;gap:6px;}
-.tl-zoom .zoom-note{font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);white-space:nowrap;}
-.cp-summary-wrap{position:sticky;left:180px;display:inline-flex;z-index:1;}
+.cp-summary-wrap{position:sticky;left:calc(var(--tl-label-width) + 8px);display:inline-flex;z-index:1;}
 .cp-summary{font-family:var(--font-mono);font-size:10.5px;color:var(--cp-line);background:var(--cp-glow);padding:2px 8px;border-radius:10px;white-space:nowrap;align-self:center;margin-top:6px;font-weight:600;}
-.empty-lane-note{color:var(--text-dim);font-size:12px;font-family:var(--font-mono);padding-left:12px;
-  display:flex;align-items:center;height:38px;}
 
 /* ===== project / owner cards ===== */
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;}
@@ -746,14 +767,13 @@ var PROJ_STATUS_LABEL = {not_started:"未开始", in_progress:"进行中", done:
 var PROJ_COLORS = ["#5B8DEF","#B980F0","#4FD1C5","#F2789F","#FDBA74","#8BE05A"];
 
 var state = { projects: [], milestones: [], groupBy: "project", activeTab: "timeline",
-  filterStatus: "all", filterType: "all", showDeps: true, showCP: false,
+  filterStatus: "all", filterType: "all", timelineCompact: false, showDeps: false, showCP: false,
   filterProjStatus: "active",   // active = 未归档且未暂停；也可为 all 或某个具体状态
   filterPlatform: "all",        // 硬件平台过滤；all 或具体平台名
   projView: "board",
   zoom: "fit",                  // 时间线缩放：fit 自适应，或每日像素数（"26"/"8"/"3"）            // 项目列表的视图：board（看板）| list（列表）
   hideDoneTasks: false,         // 隐藏「已完成」任务（三个视图共用）
-  // which stat card details are expanded; conflicts open by default
-  statOpen: { projects: false, month: false, conflicts: true } }; // filterType: all | milestone | task
+  statOpen: { projects: false, month: false, conflicts: false } }; // filterType: all | milestone | task
 // mode: "dark" | "light" | "system" | "schedule"
 var themeSettings = { mode: "dark", dayStart: "07:00", nightStart: "19:00" };
 // date(YYYY-MM-DD) -> "holiday" (放假) | "workday" (调休上班)
@@ -763,8 +783,8 @@ var calDraft = null;     // working copy of calendarMarks while modal is open
 // Remembered horizontal scroll of the timeline, so re-renders don't jump back to the start.
 // null = not set yet, so the first render centres on today.
 var timelineScrollLeft = null;
-// Set when a pan gesture ends, so the ensuing click on a bar is ignored once.
-var suppressNextBarClick = false;
+var timelineScrollTop = 0;
+var timelineCollapsed = new Set();
 // Which project blocks are collapsed in the projects list view (id -> true).
 var projListCollapsed = {};
 
@@ -3614,10 +3634,27 @@ function monthTicks(range){
   var endD = toDate(range.end);
   while(d <= endD){
     var iso = isoOf(d);
-    ticks.push({ label: (d.getFullYear()) + "年" + (d.getMonth()+1) + "月", offset: daysBetween(range.start, iso) * DAY_W });
+    var offset = Math.max(0, daysBetween(range.start, iso)) * DAY_W;
+    // Leave space for the label at wide date ranges.
+    if(!ticks.length || offset - ticks[ticks.length - 1].offset >= 76){
+      ticks.push({ label: (d.getFullYear()) + "年" + (d.getMonth()+1) + "月", offset: offset });
+    }
     d.setMonth(d.getMonth()+1);
   }
   return ticks;
+}
+
+function weekTicks(range, todayOffset){
+  if(DAY_W < 8) return "";
+  var firstDay = toDate(range.start).getDay();
+  var offsetDays = (8 - firstDay) % 7;
+  var html = "";
+  for(var date = addDays(range.start, offsetDays); date <= range.end; date = addDays(date, 7)){
+    var x = daysBetween(range.start, date) * DAY_W;
+    if(todayOffset !== null && x > todayOffset - 44 && x < todayOffset + 74) continue;
+    html += '<div class="week-tick" style="left:' + x + 'px;">' + fmtShort(date) + '</div>';
+  }
+  return html;
 }
 
 function passesFilter(m){
@@ -3642,19 +3679,14 @@ function passesFilter(m){
    inside a skipped row forces it to lay out, which would undo the whole thing. So the
    connectors derive x/width from the same date arithmetic that positioned the bars, and
    take y from the row boxes, which are laid out even when their contents are skipped. */
-var TL_LABEL_W = 172;
-var TL_LANE_H = 38;          // .lane height
 var TL_BAR_TOP = 6;          // .bar top within its lane
 var TL_BAR_H = 26;           // .bar height
 var tlPaint = null;          // { lanes: [{items,color}], range } — set by renderTimelineTab
 
 function tlBarX(m, range){ return daysBetween(range.start, m.start) * DAY_W; }
 function tlBarW(m, range){
-  var raw = (daysBetween(m.start, m.end) + 1) * DAY_W - (DAY_W >= 8 ? 4 : 1);
-  // A 40px floor keeps a one-day bar readable at full zoom, but at small scales it would
-  // make every bar the same size and overlap its neighbours, so it shrinks with the scale.
-  var floor = DAY_W >= 12 ? 40 : (DAY_W >= 5 ? 14 : 4);
-  return Math.max(raw, floor);
+  var days = daysBetween(m.start, m.end) + 1;
+  return Math.max(1, days * DAY_W - (DAY_W >= 8 ? 3 : 0));
 }
 
 function tlBarHtml(m, color, range, cpm, cpActive, conflictIds){
@@ -3664,7 +3696,7 @@ function tlBarHtml(m, color, range, cpm, cpActive, conflictIds){
   var cpInfo = cpm.tasks[m.id];
   var isCritical = cpActive && cpInfo && cpInfo.critical;
   var isDimmed = cpActive && cpInfo && !cpInfo.critical;
-  var cls = "bar status-" + m.status + (isConflict ? " conflict" : "") + (m.isMilestone ? " is-milestone" : "") + (isCritical ? " critical-path" : "") + (isDimmed ? " cp-dimmed" : "");
+  var cls = "bar status-" + m.status + (width < 42 ? " short" : "") + (isConflict ? " conflict" : "") + (m.isMilestone ? " is-milestone" : "") + (isCritical ? " critical-path" : "") + (isDimmed ? " cp-dimmed" : "");
   var typeLabel = m.isMilestone ? "里程碑" : "普通任务";
   var depNames = (m.deps && m.deps.length) ? m.deps.map(function(id){ var d=getTask(id); return d?d.title:""; }).filter(Boolean) : [];
   var cpLine = "";
@@ -3681,9 +3713,23 @@ function tlBarHtml(m, color, range, cpm, cpActive, conflictIds){
     (depNames.length ? "前置：" + escapeHtml(depNames.join("、")) + "\n" : "") +
     cpLine +
     "状态：" + STATUS_LABEL[m.status];
-  var icon = m.isMilestone ? '<span class="ms-icon">◆</span>' : '<span class="dot"></span>';
-  var depMark = (m.deps && m.deps.length) ? '<span class="dep-mark">🔗</span>' : '';
-  return '<div class="' + cls + '" style="left:' + left + 'px;width:' + width + 'px;background:' + color + ';" title="' + title + '" data-open-ms="' + m.id + '" data-task-id="' + m.id + '">' + icon + escapeHtml(m.title) + depMark + '</div>';
+  var icon = m.isMilestone ? '<span class="ms-icon" aria-hidden="true">◆</span>' : '';
+  return '<button type="button" class="' + cls + '" style="left:' + left + 'px;width:' + width + 'px;background:' + color + ';" title="' + title +
+    '" aria-label="' + escapeHtml(m.title) + '" data-open-ms="' + escapeHtml(m.id) + '" data-task-id="' + escapeHtml(m.id) + '">' + icon +
+    '<span class="bar-title">' + escapeHtml(m.title) + '</span></button>';
+}
+
+function timelineTaskLabel(m, level, conflictIds){
+  var context = state.groupBy === "project" ? (m.owner || "未分配") : projName(m.projectId);
+  var conflict = !!conflictIds[m.id];
+  var meta = context + " · " + (conflict ? "排期重叠" : STATUS_LABEL[m.status]);
+  return '<button type="button" class="tl-task-label" style="--tl-indent:' + Math.min(24, (level - 1) * 8) +
+    'px;" title="' + escapeHtml(m.title + " · " + meta + " · " + m.start + " 至 " + m.end) +
+    '" data-open-ms="' + escapeHtml(m.id) + '">' +
+    (m.isMilestone ? '<span class="tl-task-mark" aria-label="里程碑">◆</span>' : '') +
+    '<span class="tl-task-copy"><span class="tl-label-text">' + escapeHtml(m.title) +
+    '</span><span class="tl-label-text tl-task-meta' + (conflict ? ' alert' : '') + '">' + escapeHtml(meta) +
+    '</span></span></button>';
 }
 
 function renderTimelineTab(conflictsInfo){
@@ -3704,39 +3750,42 @@ function renderTimelineTab(conflictsInfo){
   var range = getTimelineRange(visible);
   var totalDays = daysBetween(range.start, range.end) + 1;
   DAY_W = pickDayWidth(totalDays);
-  document.documentElement.style.setProperty("--week-w", (DAY_W * 7) + "px");
-  document.documentElement.style.setProperty("--row-w", (TL_LABEL_W + totalDays * DAY_W) + "px");
-  document.documentElement.classList.toggle("tl-dense", DAY_W < 12);
   var totalWidth = totalDays * DAY_W;
   var ticks = monthTicks(range);
   var todayOffset = null;
   var t = todayISO();
   if(t >= range.start && t <= range.end){ todayOffset = daysBetween(range.start, t) * DAY_W; }
 
-  var cpm = computeCriticalPaths();
   var cpActive = (state.groupBy === "project" && state.showCP);
+  var cpm = cpActive ? computeCriticalPaths() : { projects: {}, tasks: {} };
 
   var groups;
   if(state.groupBy === "project"){
+    var visibleIds = new Set(visible.map(function(m){ return m.id; }));
     groups = visibleProjects().map(function(p){
-      return { label: p.name, color: p.color, items: visible.filter(function(m){ return m.projectId === p.id; }), projId: p.id };
-    });
+      var tree = projectTaskTree(p.id, false);
+      var rows = tree.filter(function(node){ return visibleIds.has(node.task.id); });
+      if(tree.length && !rows.length) return null;
+      return { key: "project:" + p.id, label: p.name, color: p.color, rows: rows, projId: p.id };
+    }).filter(Boolean);
   } else {
-    var byOwner = {};
-    var order = [];
+    var byOwner = new Map();
     visible.forEach(function(m){
       var o = (m.owner || "").trim() || "未分配";
-      if(!byOwner[o]){ byOwner[o] = []; order.push(o); }
-      byOwner[o].push(m);
+      if(!byOwner.has(o)) byOwner.set(o, []);
+      byOwner.get(o).push({ task: m, level: 1 });
     });
-    groups = order.map(function(o){ return { label: o, color: null, items: byOwner[o] }; });
+    groups = Array.from(byOwner, function(entry){
+      entry[1].sort(function(a,b){ return a.task.start.localeCompare(b.task.start); });
+      return { key: "owner:" + entry[0], label: entry[0], rows: entry[1] };
+    });
   }
 
   var headerTicks = ticks.map(function(tk){
     return '<div class="month-tick" style="left:' + tk.offset + 'px;">' + tk.label + '</div>';
   }).join("");
   var todayHtml = todayOffset !== null
-    ? '<div class="today-tick" style="left:' + todayOffset + 'px;"><div class="line"></div><div class="label">今天</div></div>'
+    ? '<div class="today-tick" style="left:' + todayOffset + 'px;">今天 ' + fmtShort(t) + '</div>'
     : "";
 
   // Day-background stripes (weekend / holiday / makeup). These used to be repeated inside
@@ -3764,32 +3813,41 @@ function renderTimelineTab(conflictsInfo){
 
   var rowsHtml = "";
   if(groups.length === 0){
-    rowsHtml = '<div class="tl-row"><div class="tl-label" style="color:var(--text-dim);">暂无项目</div><div class="tl-track" style="width:' + totalWidth + 'px;"></div></div>';
+    rowsHtml = '<div class="tl-row"><div class="tl-label">' +
+      (state.projects.length ? '无符合条件的已排期任务' : '暂无项目') + '</div><div class="tl-track"></div></div>';
   } else {
-    groups.forEach(function(g){
-      var lanes = packLanes(g.items);
+    groups.forEach(function(g, groupIndex){
+      var collapsed = timelineCollapsed.has(g.key);
       var headerColor = g.color ? '<span class="swatch" style="background:' + g.color + '"></span>' : '';
       var cpSummary = "";
-      if(state.groupBy === "project" && g.projId && cpm.projects[g.projId]){
+      if(cpActive && cpm.projects[g.projId]){
         var ps = cpm.projects[g.projId];
         if(ps.endISO){
           cpSummary = '<span class="cp-summary" title="关键路径长度与预计完成日">关键路径 ' + ps.workdays + ' 工日 · 预计 ' + fmtShort(ps.endISO) + ' 完成</span>';
         }
       }
-      rowsHtml += '<div class="tl-row group-header"><div class="tl-label">' + headerColor + '<span>' + escapeHtml(g.label) + '</span><span class="cnt">' + g.items.length + '</span></div><div class="tl-track" style="width:' + totalWidth + 'px;">' + (cpSummary ? '<div class="cp-summary-wrap">' + cpSummary + '</div>' : '') + '</div></div>';
-      if(lanes.length === 0){
-        rowsHtml += '<div class="tl-row"><div class="tl-label"></div><div class="tl-track" style="width:' + totalWidth + 'px;"><div class="empty-lane-note">无符合条件的任务</div></div></div>';
-      } else {
-        lanes.forEach(function(lane){
-          var laneIdx = tlPaint.lanes.length;
-          tlPaint.lanes.push({ items: lane });
-          var barsHtml = lane.map(function(m){
-            var color = state.groupBy === "project" ? g.color : projColor(m.projectId);
-            return tlBarHtml(m, color, range, cpm, cpActive, conflictsInfo.conflictIds);
-          }).join("");
-          rowsHtml += '<div class="tl-row"><div class="tl-label"></div><div class="tl-track" style="width:' + totalWidth + 'px;"><div class="lane" data-lane="' + laneIdx + '">' + barsHtml + '</div></div></div>';
-        });
-      }
+      var groupLabel = headerColor + '<span class="tl-label-text">' + escapeHtml(g.label) + '</span><span class="cnt">' + g.rows.length + '</span>';
+      var groupControl = g.rows.length
+        ? '<button type="button" class="tl-group-toggle" data-tl-group="' + groupIndex + '" aria-expanded="' + !collapsed +
+          '" title="' + escapeHtml(g.label) + '"><span class="tl-caret" aria-hidden="true">' + (collapsed ? '▸' : '▾') +
+          '</span>' + groupLabel + '</button>'
+        : '<div class="tl-group-toggle" title="' + escapeHtml(g.label) + '">' + groupLabel + '</div>';
+      rowsHtml += '<div class="tl-row group-header"><div class="tl-label">' + groupControl + '</div><div class="tl-track">' +
+        (cpSummary ? '<div class="cp-summary-wrap">' + cpSummary + '</div>' : '') + '</div></div>';
+      if(collapsed) return;
+      var lanes = state.timelineCompact
+        ? packLanes(g.rows.map(function(node){ return node.task; }))
+        : g.rows.map(function(node){ return [node.task]; });
+      lanes.forEach(function(lane, index){
+        var laneIdx = tlPaint.lanes.length;
+        tlPaint.lanes.push({ items: lane });
+        var label = state.timelineCompact ? "" : timelineTaskLabel(lane[0], g.rows[index].level, conflictsInfo.conflictIds);
+        var barsHtml = lane.map(function(m){
+          return tlBarHtml(m, g.color || projColor(m.projectId), range, cpm, cpActive, conflictsInfo.conflictIds);
+        }).join("");
+        rowsHtml += '<div class="tl-row"><div class="tl-label">' + label + '</div><div class="tl-track">' +
+          '<div class="lane" data-lane="' + laneIdx + '">' + barsHtml + '</div></div></div>';
+      });
     });
   }
 
@@ -3809,44 +3867,73 @@ function renderTimelineTab(conflictsInfo){
     zoomOpts.map(function(o){
       return '<button data-zoom="' + o[0] + '" class="' + (String(state.zoom) === o[0] ? "active" : "") + '">' + o[1] + '</button>';
     }).join("") +
-    '</div><span class="zoom-note">' + totalDays + ' 天 · ' + DAY_W + 'px/天</span></div>';
+    '</div></div>';
 
   var html =
-    '<div class="panel-toolbar">' +
-      '<div class="segmented">' +
-        '<button data-group="project" class="' + (state.groupBy === "project" ? "active" : "") + '">按项目分组</button>' +
-        '<button data-group="owner" class="' + (state.groupBy === "owner" ? "active" : "") + '">按责任人分组</button>' +
+    '<div class="timeline-toolbar">' +
+      '<div class="timeline-toolbar-line">' +
+        '<div class="filter-group">' +
+          '<div class="segmented sm" role="group" aria-label="分组方式">' +
+            '<button data-group="project" aria-pressed="' + (state.groupBy === "project") + '" class="' + (state.groupBy === "project" ? "active" : "") + '">按项目</button>' +
+            '<button data-group="owner" aria-pressed="' + (state.groupBy === "owner") + '" class="' + (state.groupBy === "owner" ? "active" : "") + '">按责任人</button>' +
+          '</div>' +
+          '<button class="btn ghost small' + (state.timelineCompact ? ' on' : '') + '" id="fToggleCompact" aria-pressed="' + state.timelineCompact + '">紧凑视图</button>' +
+          (state.groupBy === "project" ? '<button class="btn ghost small' + (state.showDeps ? ' on' : '') + '" id="fToggleDeps" aria-pressed="' + state.showDeps + '">依赖线</button>' : '') +
+          (state.groupBy === "project" ? '<button class="btn ghost small' + (state.showCP ? ' on' : '') + '" id="fToggleCP" aria-pressed="' + state.showCP + '">关键路径</button>' : '') +
+        '</div>' +
+        '<div class="filter-group">' + zoomSeg +
+          '<button class="btn ghost small" id="fJumpToday" title="将时间线滚动到今天">回到今天</button>' +
+        '</div>' +
       '</div>' +
-      '<div class="filter-group">' +
+      '<div class="timeline-toolbar-line"><div class="filter-group">' +
         projStatusFilterHtml() +
-        zoomSeg +
-        '<span class="filter-label">筛选</span>' +
+        '<label class="filter-label" for="fFilterStatus">任务</label>' +
         '<select id="fFilterStatus" class="filter-select">' + statusSelHtml + '</select>' +
         typeSeg +
-        (state.groupBy === "project" ? '<button class="btn ghost small" id="fToggleDeps">' + (state.showDeps ? "隐藏依赖连线" : "显示依赖连线") + '</button>' : '') +
-        (state.groupBy === "project" ? '<button class="btn ghost small" id="fToggleCP">' + (state.showCP ? "隐藏关键路径" : "显示关键路径") + '</button>' : '') +
-        '<button class="btn ghost small" id="fJumpToday" title="将时间线滚动到今天">⦿ 今天</button>' +
-        (filterActive ? '<button class="btn ghost small" id="fFilterClear">清除筛选</button>' : '') +
-      '</div>' +
+        (filterActive ? '<button class="btn ghost small" id="fFilterClear">清除任务筛选</button>' : '') +
+      '</div></div>' +
     '</div>' +
-    '<div class="filter-summary">显示 ' + visible.length + ' / ' + state.milestones.length + ' 个任务' + (unscheduledCount > 0 ? '（另有 ' + unscheduledCount + ' 个未排期任务，可在项目列表中设置日期）' : '') + '</div>' +
+    '<div class="timeline-summary"><b>' + visible.length + ' 个已排期任务</b><span>' + range.start + ' 至 ' + range.end + '</span>' +
+      (unscheduledCount > 0 ? '<span>' + unscheduledCount + ' 个未排期，可在项目列表中设置日期</span>' : '') + '</div>' +
     (badDateTasks.length > 0
       ? '<div class="filter-summary" style="color:var(--accent-warn);">⚠ ' + badDateTasks.length + ' 个任务的日期偏离今天 10 年以上，疑似填错，已不在时间线显示：' +
         badDateTasks.slice(0, 5).map(function(m){ return escapeHtml(projName(m.projectId)) + "·" + escapeHtml(m.title) + "（" + m.start + " ~ " + m.end + "）"; }).join("；") +
         (badDateTasks.length > 5 ? " 等" : "") + '，请到项目列表修正日期</div>'
       : '') +
-    '<div class="timeline-table" id="timelineTable">' +
+    '<div class="timeline-table' + (state.timelineCompact ? '' : ' tl-detail') + '" id="timelineTable" style="--week-w:' +
+      (DAY_W * 7) + 'px;--tl-week-offset:' + (((8 - toDate(range.start).getDay()) % 7) * DAY_W) +
+      'px;--tl-track-width:' + totalWidth + 'px;--tl-today-offset:' + (todayOffset || 0) + 'px;">' +
       dayBgLayer +
-      '<svg class="dep-svg" id="depSvg" width="' + totalWidth + '" style="left:172px;"></svg>' +
-      '<div class="tl-row tl-header-row"><div class="tl-label"></div><div class="tl-track" style="width:' + totalWidth + 'px;">' + headerTicks + todayHtml + '</div></div>' +
+      (todayOffset !== null ? '<div class="tl-today-line" aria-hidden="true"></div>' : '') +
+      '<svg class="dep-svg" id="depSvg" width="' + totalWidth + '"></svg>' +
+      '<div class="tl-row tl-header-row"><div class="tl-label">' +
+        (state.groupBy === "project" ? '项目 / 任务' : '责任人 / 任务') +
+      '</div><div class="tl-track">' + headerTicks + weekTicks(range, todayOffset) + todayHtml + '</div></div>' +
       rowsHtml +
     '</div>';
 
   document.getElementById("tabContent").innerHTML = html;
 
+  document.querySelectorAll("[data-tl-group]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var index = btn.getAttribute("data-tl-group");
+      var key = groups[+index].key;
+      if(timelineCollapsed.has(key)) timelineCollapsed.delete(key);
+      else timelineCollapsed.add(key);
+      renderAll();
+      document.querySelector('[data-tl-group="' + index + '"]').focus({ preventScroll: true });
+    });
+  });
+  document.getElementById("fToggleCompact").addEventListener("click", function(){
+    state.timelineCompact = !state.timelineCompact;
+    timelineScrollTop = 0;
+    renderAll();
+    document.getElementById("fToggleCompact").focus({ preventScroll: true });
+  });
   document.querySelectorAll(".segmented button[data-group]").forEach(function(btn){
     btn.addEventListener("click", function(){
       state.groupBy = btn.getAttribute("data-group");
+      timelineScrollTop = 0;
       renderAll();
     });
   });
@@ -3903,14 +3990,20 @@ function renderTimelineTab(conflictsInfo){
     } else if(todayOffset !== null){
       scrollTimelineToToday(todayOffset, false);
     }
-    tbl.addEventListener("scroll", function(){ timelineScrollLeft = tbl.scrollLeft; });
+    tbl.scrollTop = timelineScrollTop;
+    timelineScrollTop = tbl.scrollTop;
+    tbl.addEventListener("scroll", function(){
+      timelineScrollLeft = tbl.scrollLeft;
+      timelineScrollTop = tbl.scrollTop;
+    });
   }
 
   // Draw dependency connectors (Visio-style orthogonal routing) after layout settles.
   // Only in project grouping and when enabled.
-  if(state.groupBy === "project" && state.showDeps){
-    // rAF ensures the DOM has laid out so we can measure offsets.
-    requestAnimationFrame(function(){ drawDependencyLines(cpm); });
+  if(state.groupBy === "project" && (state.showDeps || state.showCP)){
+    requestAnimationFrame(function(){
+      if(tbl.isConnected) drawDependencyLines(cpm);
+    });
   }
 }
 
@@ -3918,48 +4011,43 @@ function renderTimelineTab(conflictsInfo){
 function scrollTimelineToToday(todayOffset, smooth){
   var tbl = document.getElementById("timelineTable");
   if(!tbl) return;
-  var LABEL_W = 172;
+  var labelWidth = tbl.querySelector(".tl-header-row .tl-label").offsetWidth;
   // Put today roughly 1/3 from the left so upcoming work is visible.
-  var target = LABEL_W + todayOffset - (tbl.clientWidth - LABEL_W) / 3;
-  if(target < 0) target = 0;
+  var target = Math.max(0, todayOffset - (tbl.clientWidth - labelWidth) / 3);
   if(smooth && typeof tbl.scrollTo === "function"){
     tbl.scrollTo({ left: target, behavior: "smooth" });
   } else {
     tbl.scrollLeft = target;
   }
-  timelineScrollLeft = target;
+  timelineScrollLeft = tbl.scrollLeft;
 }
 
 // Click-and-drag anywhere on the timeline background to pan horizontally.
 function enableTimelineDragScroll(){
   var tbl = document.getElementById("timelineTable");
-  if(!tbl || tbl.dataset.dragBound === "1") return;
-  tbl.dataset.dragBound = "1";
+  var activePointer = null, startX = 0, startScroll = 0;
 
-  var dragging = false, startX = 0, startScroll = 0, moved = false;
-
-  tbl.addEventListener("mousedown", function(e){
-    if(e.button !== 0) return;
-    // Don't hijack drags that start on a task bar — those are click targets.
-    if(e.target.closest(".bar")) return;
-    dragging = true; moved = false;
-    startX = e.pageX;
+  tbl.addEventListener("pointerdown", function(e){
+    if(e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button, .tl-label")) return;
+    var rect = tbl.getBoundingClientRect();
+    if(e.clientY - rect.top >= tbl.clientHeight + tbl.clientTop ||
+       e.clientX - rect.left >= tbl.clientWidth + tbl.clientLeft) return;
+    activePointer = e.pointerId;
+    startX = e.clientX;
     startScroll = tbl.scrollLeft;
+    tbl.setPointerCapture(e.pointerId);
+  });
+  tbl.addEventListener("pointermove", function(e){
+    if(e.pointerId !== activePointer) return;
+    var dx = e.clientX - startX;
+    if(Math.abs(dx) <= 3 && !tbl.classList.contains("dragging")) return;
     tbl.classList.add("dragging");
-  });
-  window.addEventListener("mousemove", function(e){
-    if(!dragging) return;
-    var dx = e.pageX - startX;
-    if(Math.abs(dx) > 3) moved = true;
     tbl.scrollLeft = startScroll - dx;
-    timelineScrollLeft = tbl.scrollLeft;
-    if(moved) e.preventDefault();
+    e.preventDefault();
   });
-  window.addEventListener("mouseup", function(){
-    if(!dragging) return;
-    dragging = false;
+  tbl.addEventListener("lostpointercapture", function(){
+    activePointer = null;
     tbl.classList.remove("dragging");
-    if(moved) suppressNextBarClick = true;
   });
   // Shift+wheel / trackpad horizontal scroll already works natively.
 }
@@ -3992,7 +4080,7 @@ function drawDependencyLines(cpmIn){
   }
 
   // Size the svg to cover the full scroll height/width.
-  var totalW = table.scrollWidth - TL_LABEL_W;
+  var totalW = table.querySelector(".tl-header-row .tl-track").offsetWidth;
   var totalH = table.scrollHeight;
   svg.setAttribute("height", totalH);
   svg.setAttribute("width", totalW > 0 ? totalW : table.scrollWidth);
@@ -4020,11 +4108,11 @@ function drawDependencyLines(cpmIn){
       var from = geo[depId];
       if(!from) return;                 // prereq not on timeline
       var dep = getTask(depId);
-      // "broken" if dependent starts before prereq ends (dependent left edge < prereq right edge)
-      var broken = (to.x < from.x + from.w - 1);
+      var broken = dep && t.start <= dep.end;
       // critical connector: both ends on the critical path (and CP display on)
       var ci1 = cpm.tasks[depId], ci2 = cpm.tasks[t.id];
       var isCP = cpOn && ci1 && ci1.critical && ci2 && ci2.critical;
+      if(!state.showDeps && !isCP) return;
       // start point: right-center of prereq bar; end point: left-center of dependent bar
       var x1 = from.x + from.w, y1 = from.yMid;
       var x2 = to.x, y2 = to.yMid;
@@ -4369,8 +4457,6 @@ function renderAll(){
 document.getElementById("tabContent").addEventListener("click", function(e){
   var el = e.target.closest ? e.target.closest("[data-open-ms]") : null;
   if(!el) return;
-  // A pan that ended over a bar shouldn't also open the editor.
-  if(suppressNextBarClick){ suppressNextBarClick = false; return; }
   e.stopPropagation();
   var m = getTask(el.getAttribute("data-open-ms"));
   if(m) openMilestoneModal(m);
