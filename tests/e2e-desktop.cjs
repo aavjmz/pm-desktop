@@ -3,7 +3,9 @@
 // throws). "Restart" is a brand-new page carrying the previous disk forward — a reload would
 // not do, because the invoke handler closes over the disk it was created with.
 const { chromium } = require('playwright');
-const DIST = 'file://' + require('path').resolve(__dirname, '..', 'dist', 'index.html');
+const { resolve } = require('node:path');
+const { pathToFileURL } = require('node:url');
+const DIST = pathToFileURL(resolve(__dirname, '..', 'dist', 'index.html')).href;
 
 const MOCK = (disk) => `(() => {
   const disk = ${JSON.stringify(disk)};
@@ -87,7 +89,7 @@ async function open(browser, disk) {
   // ---------- 三个页签 ----------
   console.log('\n界面');
   for (const tab of ['timeline', 'projects', 'owners']) {
-    await pg.click(`[data-tab="${tab}"]`).catch(() => {});
+    await pg.click(`[data-tab="${tab}"]`);
     await pg.waitForTimeout(350);
     const n = await pg.evaluate(() => document.body.innerText.length);
     check(`${tab} 渲染`, n > 200, true);
@@ -95,26 +97,24 @@ async function open(browser, disk) {
 
   // ---------- 导出走原生保存对话框 ----------
   console.log('\n导出');
-  await pg.click('[data-tab="timeline"]').catch(() => {});
+  await pg.click('[data-tab="timeline"]');
   await pg.waitForTimeout(300);
   await pg.click('#btnExportExcel');
   await pg.waitForTimeout(500);
   // 导出弹窗里选「全部项目」
-  const allBtn = await pg.$('[data-exp-all]');
-  if (allBtn) { await allBtn.click(); await pg.waitForTimeout(1200); }
+  await pg.click('[data-exp-all]');
+  await pg.waitForFunction(() => window.__saved != null);
   const xlsx = await pg.evaluate(() => {
     const s = window.__saved;
     if (!s) return null;
     // xlsx 是 zip：前两字节必须是 PK
     return { name: s.name, len: s.bytes.length, pk: s.bytes[0] === 0x50 && s.bytes[1] === 0x4B };
   });
+  check('Excel 走了原生保存', !!xlsx, true);
   if (xlsx) {
-    check('Excel 走了原生保存', true, true);
     check('文件名是 .xlsx', xlsx.name.endsWith('.xlsx'), true);
-    check('产出是有效 zip(PK)', xlsx.pk, true);
+    check('文件带有 ZIP 签名', xlsx.pk, true);
     console.log('    ' + xlsx.name + '  ' + xlsx.len + ' 字节');
-  } else {
-    console.log('  (导出弹窗按钮 id 未匹配，跳过 Excel 用例)');
   }
   await pg.evaluate(() => { const m = document.getElementById('mCancel') || document.getElementById('mClose'); if (m) m.click(); window.__saved = null; });
   await pg.waitForTimeout(300);
@@ -143,7 +143,8 @@ async function open(browser, disk) {
   console.log('    ' + warn.slice(0, 70));
   await ro.close();
 
-  console.log(errs.length ? '\n  ERRORS:\n   ' + errs.join('\n   ') : '\n  无报错');
+  check('页面报错数', errs.length, 0);
+  if (errs.length) console.error(errs.join('\n'));
   console.log(pass ? '  桌面版端到端：全部通过' : '  桌面版端到端：有失败');
   await b.close();
   process.exit(pass ? 0 : 1);

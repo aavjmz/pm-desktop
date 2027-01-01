@@ -154,16 +154,18 @@ input,select{font-family:inherit;}
 .btn.small{padding:6px 11px;font-size:12.5px;}
 
 /* ===== stats strip ===== */
-.stats-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
-@media (max-width:640px){.stats-strip{grid-template-columns:1fr;}}
+.stats-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:12px;}
+@media (max-width:900px){.stats-strip{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:480px){.stats-strip{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .stat-card{
   background:var(--bg-panel);border:1px solid var(--grid-line);border-radius:10px;
-  padding:16px 18px;position:relative;overflow:hidden;
+  padding:10px 12px;position:relative;overflow:hidden;color:var(--text-primary);text-align:left;
 }
 .stat-card::after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;
   border-radius:50%;background:radial-gradient(circle, var(--stat-glow,rgba(62,214,181,.15)), transparent 70%);}
 .stat-label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;color:var(--text-secondary);text-transform:uppercase;}
-.stat-value{font-family:var(--font-mono);font-size:32px;font-weight:700;margin-top:6px;color:var(--text-primary);}
+.stat-value{display:block;font-family:var(--font-mono);font-size:25px;font-weight:700;margin-top:3px;color:var(--text-primary);}
+.stat-unit{color:var(--text-secondary);font-size:11px;}
 .stat-card.crit .stat-value{color:var(--accent-crit);}
 .stat-card.crit{--stat-glow:rgba(255,92,108,.18);}
 .stat-card.warn{--stat-glow:rgba(240,169,59,.18);}
@@ -180,32 +182,23 @@ input,select{font-family:inherit;}
 /* ===== stat detail panels ===== */
 .stat-detail{background:var(--bg-panel);border:1px solid var(--grid-line);border-radius:10px;padding:12px 16px;margin-bottom:12px;}
 .sd-title{font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:8px;}
-.sd-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;font-size:12.8px;cursor:pointer;transition:background .12s;}
+.sd-row{display:flex;align-items:center;gap:5px 9px;padding:7px 8px;border-radius:7px;font-size:12.8px;cursor:pointer;transition:background .12s;
+  width:100%;border:0;background:transparent;color:var(--text-primary);text-align:left;flex-wrap:wrap;}
 .sd-row:hover{background:var(--bg-raised);}
 .sd-name{font-weight:600;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sd-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sd-owner{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);flex:0 0 auto;}
+.sd-owner{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);}
 .sd-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);flex:0 0 auto;margin-left:auto;}
 .sd-empty{font-size:12.5px;color:var(--text-dim);padding:6px 8px;}
 
-/* ===== conflict panel ===== */
-.conflict-panel{border-radius:10px;padding:14px 18px;margin-bottom:22px;border:1px solid var(--grid-line);}
-.conflict-panel.clear{background:var(--bg-panel);color:var(--text-secondary);font-size:13.5px;
-  display:flex;align-items:center;gap:8px;}
-.conflict-panel.alert{background:var(--accent-crit-bg);border-color:rgba(255,92,108,0.5);}
-.conflict-panel.alert .conflict-title{
-  font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.12em;color:var(--accent-crit);
-  text-transform:uppercase;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;
-}
-.conflict-item{
-  font-size:13.5px;padding:9px 0;border-top:1px dashed rgba(255,92,108,0.28);line-height:1.6;
-}
-.conflict-item:first-of-type{border-top:none;}
-.conflict-item b{color:var(--text-primary);font-weight:600;}
-.conflict-item .tag{
-  display:inline-block;font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:4px;
-  background:rgba(255,92,108,0.18);color:var(--accent-crit);margin-right:4px;
-}
+.risk-overlap{padding:8px 0;border-top:1px solid var(--grid-line);}
+.risk-overlap-heading{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;
+  padding:2px 8px;font-size:12px;color:var(--accent-crit);}
+.risk-overlap-heading time{font-variant-numeric:tabular-nums;}
+.risk-detail-list{max-height:280px;overflow:auto;}
+.risk-detail-title{display:flex;align-items:baseline;gap:5px 10px;flex-wrap:wrap;font-size:12px;margin:0 0 6px;}
+.risk-detail-title small{font-size:11px;color:var(--text-secondary);font-weight:400;}
+.risk-task .sd-name{overflow-wrap:anywhere;white-space:normal;}
 
 /* ===== tabs ===== */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--grid-line);margin-bottom:18px;}
@@ -402,15 +395,27 @@ input,select{font-family:inherit;}
 
 .timeline-table{
   background:var(--bg-panel);border:1px solid var(--grid-line);border-radius:10px;
-  overflow-x:auto;overflow-y:hidden;position:relative;
+  --tl-label-width:clamp(125px,27vw,234px);
+  --tl-lane-height:38px;
+  overflow:auto;position:relative;max-height:clamp(250px,64vh,720px);
 }
-.timeline-table{cursor:grab;}
+.timeline-table.tl-detail{--tl-lane-height:54px;}
+@media (max-width:720px){
+  .timeline-table.tl-detail{--tl-label-width:clamp(128px,38vw,234px);--tl-lane-height:62px;}
+}
+.timeline-table,.timeline-table .tl-track{cursor:grab;}
 .timeline-table.dragging{cursor:grabbing;user-select:none;}
-.timeline-table.dragging .bar{pointer-events:none;}
+.timeline-table.dragging .tl-track{cursor:grabbing;}
+.timeline-toolbar{display:grid;gap:8px;margin-bottom:10px;}
+.timeline-toolbar-line{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;}
+.timeline-toolbar-line + .timeline-toolbar-line{border-top:1px solid var(--grid-line);padding-top:8px;}
+.timeline-summary{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px;font-size:12px;color:var(--text-secondary);}
+.timeline-summary b{color:var(--text-primary);}
+.timeline-summary time{font-variant-numeric:tabular-nums;}
 .btn.is-disabled{opacity:0.45;cursor:not-allowed;}
 .btn.ghost.on{color:var(--accent-ok);border-color:var(--accent-ok);background:rgba(62,214,181,0.1);}
 .btn.is-disabled:hover{border-color:var(--grid-line-strong);background:transparent;}
-.dep-svg{position:absolute;top:0;z-index:2;pointer-events:none;overflow:visible;}
+.dep-svg{position:absolute;top:0;left:var(--tl-label-width);z-index:1;pointer-events:none;overflow:visible;}
 .dep-svg path{pointer-events:stroke;}
 /* content-visibility lets the browser skip layout entirely for rows scrolled out of view.
    This is what keeps a many-project timeline responsive: all the bars stay in the DOM (so
@@ -418,43 +423,69 @@ input,select{font-family:inherit;}
    contain-intrinsic-size tells it what to reserve meanwhile; `auto` means it remembers the
    real size once a row has been rendered, so the scroll height converges exactly. */
 /* width:max-content is load-bearing, not cosmetic. The row is a flex container holding the
-   172px label plus a track that can be many thousands of pixels wide. Left to size itself
+   fixed label plus a track that can be many thousands of pixels wide. Left to size itself
    it took the scroll container's width and let the track overflow, so the row's own box
    covered only the first screenful. Two things then broke once the timeline was scrolled
    past that point: the sticky label column had nothing left to stick within and slid away,
    and — because the row's box no longer intersected the viewport — content-visibility
    judged the whole row off-screen and skipped it, so every bar in it vanished while the
    dependency connectors (a full-width sibling) kept drawing into the empty space. */
-.tl-row{display:flex;border-bottom:1px solid var(--grid-line);
-  width:var(--row-w, max-content);min-width:100%;
-  content-visibility:auto;contain-intrinsic-size:auto 38px;}
-.tl-row.group-header{contain-intrinsic-size:auto 39px;}
+.tl-row{display:flex;position:relative;z-index:2;border-bottom:1px solid var(--grid-line);pointer-events:none;
+  width:calc(var(--tl-label-width) + var(--tl-track-width));min-width:100%;
+  height:calc(var(--tl-lane-height) + 1px);content-visibility:auto;contain-intrinsic-size:auto var(--tl-lane-height);}
+.tl-row.group-header{height:34px;contain-intrinsic-size:auto 33px;}
 /* the header row carries the month ticks and the today marker — always keep it rendered */
-.tl-header-row{content-visibility:visible;}
+.tl-header-row{height:53px;content-visibility:visible;position:sticky;top:0;z-index:4;background:var(--bg-raised);}
 .tl-row:last-child{border-bottom:none;}
 .tl-label{
-  position:sticky;left:0;z-index:3;width:172px;flex:0 0 172px;background:var(--bg-panel);
-  padding:10px 14px;display:flex;align-items:center;gap:8px;border-right:1px solid var(--grid-line);
+  position:sticky;left:0;z-index:3;width:var(--tl-label-width);flex:0 0 var(--tl-label-width);background:var(--bg-panel);
+  padding:0 9px;display:flex;align-items:center;gap:6px;border-right:1px solid var(--grid-line-strong);pointer-events:auto;
 }
-.tl-row.group-header .tl-label{background:var(--bg-raised);font-weight:700;font-size:13px;}
+.tl-row.group-header .tl-label{background:var(--bg-raised);font-weight:700;font-size:12px;}
+.tl-group-toggle,.tl-task-label{display:flex;align-items:center;gap:6px;width:100%;min-width:0;
+  background:none;border:0;color:inherit;font:inherit;text-align:left;padding:3px 0;}
+button.tl-group-toggle:hover,.tl-task-label:hover{color:var(--accent-ok);}
+.tl-group-toggle:focus-visible,.tl-task-label:focus-visible,.bar:focus-visible{outline:2px solid var(--accent-ok);outline-offset:1px;}
+.tl-label-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tl-caret{color:var(--text-secondary);font-size:10px;flex:none;}
+.tl-task-label{padding-left:var(--tl-indent,0px);font-size:12px;}
+.tl-task-mark{flex:none;align-self:flex-start;color:var(--accent-ok);font-size:10px;}
+.tl-task-copy{display:grid;min-width:0;line-height:1.25;}
+.tl-task-dates{display:flex;flex-wrap:wrap;column-gap:4px;font-size:11px;
+  color:var(--text-secondary);font-variant-numeric:tabular-nums;font-weight:600;}
+.tl-task-dates span{white-space:nowrap;}
+.tl-task-meta{font-size:10px;color:var(--text-secondary);}
+.tl-task-meta.alert{color:var(--accent-crit);}
 .swatch{width:9px;height:9px;border-radius:2px;flex:0 0 9px;}
 .tl-label .cnt{font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);margin-left:auto;}
 /* flex:0 0 auto so the track keeps the width it declares. As a default flex item it was
    shrunk to the container's width, which left the week grid lines and the group-header
    background covering only the first screenful of a scrolled timeline. */
-.tl-track{position:relative;height:100%;flex:0 0 auto;
+.tl-track{position:relative;height:100%;width:var(--tl-track-width);flex:0 0 auto;
   background-image:linear-gradient(to right, var(--grid-line) 1px, transparent 1px);
-  background-size:var(--week-w, 182px) 100%;background-position:0 0;}
+  background-size:var(--week-w, 182px) 100%;background-position:var(--tl-week-offset) 0;}
+.tl-day-scale .tl-track{
+  background-image:linear-gradient(to right,var(--grid-line-strong) 1px,transparent 1px),
+    linear-gradient(to right,var(--grid-line) 1px,transparent 1px);
+  background-size:var(--week-w) 100%,var(--tl-day-width) 100%;
+  background-position:var(--tl-week-offset) 0,0 0;
+}
 .tl-row.group-header .tl-track{background:var(--bg-raised);}
-.tl-header-row .tl-track{height:34px;background:transparent;}
-.tl-header-row .tl-label{background:var(--bg-panel);}
-.month-tick{position:absolute;top:0;height:100%;border-left:1px solid var(--grid-line-strong);
-  padding-left:6px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);
+.tl-header-row .tl-track{background:transparent;}
+.tl-header-row .tl-label{background:var(--bg-raised);font-size:12px;font-weight:700;}
+.month-tick,.week-tick,.day-tick{position:absolute;height:25px;border-left:1px solid var(--grid-line-strong);
+  font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);
   display:flex;align-items:center;white-space:nowrap;}
-.today-tick{position:absolute;top:0;height:100%;display:flex;align-items:center;z-index:2;}
-.today-tick .line{width:1px;height:100%;background:var(--accent-ok);opacity:0.55;}
-.today-tick .label{position:absolute;top:2px;left:4px;font-family:var(--font-mono);font-size:9.5px;
-  color:var(--accent-ok);background:rgba(62,214,181,0.12);padding:1px 5px;border-radius:3px;white-space:nowrap;}
+.month-tick{top:0;font-weight:700;color:var(--text-primary);}
+.month-tick span{position:sticky;left:calc(var(--tl-label-width) + 5px);margin-left:5px;}
+.week-tick{bottom:0;padding-left:5px;}
+.day-tick{bottom:0;justify-content:center;width:var(--tl-day-width);font-variant-numeric:tabular-nums;pointer-events:auto;}
+.day-tick.is-today{color:var(--accent-ok);border-color:var(--accent-ok);font-weight:700;
+  background:color-mix(in srgb,var(--accent-ok) 13%,var(--bg-raised));}
+.today-tick{position:absolute;bottom:0;height:25px;border-left:1px solid var(--accent-ok);z-index:2;
+  padding:4px 5px;color:var(--accent-ok);background:var(--bg-raised);font-size:10.5px;white-space:nowrap;}
+.tl-today-line{position:absolute;top:52px;bottom:0;left:calc(var(--tl-label-width) + var(--tl-today-offset));
+  width:1px;background:var(--accent-ok);opacity:.5;pointer-events:none;z-index:1;}
 /* One shared stripe layer for the whole timeline, sitting above the rows' own backgrounds
    but below the lanes (equal z-index, earlier in the DOM) and below the sticky label column. */
 .sd-more{margin-top:8px;}
@@ -465,7 +496,7 @@ input,select{font-family:inherit;}
 .proj-card{content-visibility:auto;contain-intrinsic-size:auto 480px;}
 .owner-panel{content-visibility:auto;contain-intrinsic-size:auto 320px;}
 .pl-table-wrap{contain:layout style;}
-.day-bg-layer{position:absolute;top:0;bottom:0;left:172px;z-index:1;pointer-events:none;}
+.day-bg-layer{position:absolute;top:0;bottom:0;left:var(--tl-label-width);z-index:1;pointer-events:none;}
 .day-bg{position:absolute;top:0;height:100%;z-index:0;pointer-events:none;}
 .day-bg.weekend{background:var(--daybg-weekend);}
 .day-bg.holiday{background:var(--daybg-holiday);}
@@ -475,15 +506,20 @@ input,select{font-family:inherit;}
    does not force the whole timeline (every row, every track, the sticky labels) to be laid
    out again. The lane is already position:relative, so bars' offsetParent is unchanged and
    the dependency connectors measure the same geometry as before. */
-.lane{position:relative;height:38px;z-index:1;contain:layout style;}
+.lane{position:relative;height:var(--tl-lane-height);z-index:1;contain:layout style;}
 .bar{
-  position:absolute;top:6px;height:26px;border-radius:6px;
-  display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:var(--bar-text);
+  position:absolute;top:50%;margin-top:-13px;height:26px;border-radius:6px;pointer-events:auto;
+  display:flex;align-items:center;gap:4px;padding:0 6px;border:0;font-size:11px;font-weight:600;color:var(--bar-text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 1px 0 rgba(0,0,0,0.2) inset;transition:filter .12s, transform .12s;
 }
 .bar:hover{filter:brightness(1.12);transform:translateY(-1px);}
-.bar .dot{width:5px;height:5px;border-radius:50%;background:rgba(0,0,0,0.35);margin-right:6px;flex:0 0 5px;}
+.bar .ms-icon{flex:none;}
+.bar .bar-title{overflow:hidden;text-overflow:ellipsis;}
+.bar.short,.tl-detail .bar{padding:0;}
+.tl-detail .bar .ms-icon,.tl-detail .bar .bar-title,.bar.short .ms-icon,.bar.short .bar-title{display:none;}
+.tl-detail .bar:not(.is-milestone){margin-top:-9px;height:18px;}
+.tl-detail .bar.is-milestone{border-radius:3px;}
 .bar.status-done{opacity:0.55;}
 .bar.status-delayed{outline:2px dashed rgba(240,169,59,0.7);outline-offset:1px;}
 .bar.conflict{
@@ -496,16 +532,12 @@ input,select{font-family:inherit;}
 /* Zoomed out far enough that a bar is only a few pixels wide: labels and the conflict glyph
    would overflow into neighbouring bars, so the bar becomes a plain block. The tooltip still
    carries everything, and the row is still clickable. */
-.tl-dense .bar{padding:0 2px;font-size:0;border-radius:3px;box-shadow:none;}
-.tl-dense .bar .ms-icon,.tl-dense .bar .dot,.tl-dense .bar .dep-mark{display:none;}
-.tl-dense .bar.conflict::after{content:none;}
-.tl-dense .bar:hover{transform:none;}
+.bar.short{border-radius:2px;box-shadow:none;}
+.tl-detail .bar.conflict::after,.bar.short.conflict::after{content:none;}
+.bar.short:hover{transform:none;}
 .tl-zoom{display:flex;align-items:center;gap:6px;}
-.tl-zoom .zoom-note{font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);white-space:nowrap;}
-.cp-summary-wrap{position:sticky;left:180px;display:inline-flex;z-index:1;}
+.cp-summary-wrap{position:sticky;left:calc(var(--tl-label-width) + 8px);display:inline-flex;z-index:1;}
 .cp-summary{font-family:var(--font-mono);font-size:10.5px;color:var(--cp-line);background:var(--cp-glow);padding:2px 8px;border-radius:10px;white-space:nowrap;align-self:center;margin-top:6px;font-weight:600;}
-.empty-lane-note{color:var(--text-dim);font-size:12px;font-family:var(--font-mono);padding-left:12px;
-  display:flex;align-items:center;height:38px;}
 
 /* ===== project / owner cards ===== */
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;}
@@ -583,6 +615,16 @@ input,select{font-family:inherit;}
 .modal-head{padding:18px 20px 6px;display:flex;justify-content:space-between;align-items:center;}
 .modal-head h2{font-size:16px;margin:0;}
 .modal-body{padding:6px 20px 20px;}
+.task-panel-backdrop{padding:0;justify-content:flex-end;background:rgba(6,9,13,.35);backdrop-filter:none;}
+.task-panel{display:flex;flex-direction:column;height:100%;max-height:none;max-width:450px;
+  border-radius:0;border-width:0 0 0 1px;overflow:hidden;}
+.task-panel .modal-head{flex:none;padding-bottom:12px;border-bottom:1px solid var(--grid-line);}
+.task-panel .modal-body{flex:1;overflow:auto;padding-top:14px;display:flex;flex-direction:column;}
+.task-panel .modal-body > *{flex-shrink:0;}
+.task-panel .modal-actions{position:sticky;bottom:-20px;padding:10px 0;background:var(--bg-panel);
+  border-top:1px solid var(--grid-line);margin-top:auto;}
+.task-child-links{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;}
+.field-row .field{min-width:0;}
 .field{margin-bottom:14px;}
 .field label{display:block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.08em;
   color:var(--text-secondary);text-transform:uppercase;margin-bottom:6px;}
@@ -597,7 +639,8 @@ input,select{font-family:inherit;}
 .field input.locked{opacity:0.6;cursor:not-allowed;background:var(--bg-panel);}
 .deps-box{display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;border:1px solid var(--grid-line-strong);border-radius:8px;padding:6px;background:var(--bg-raised);}
 .deps-empty{font-size:12px;color:var(--text-dim);padding:8px 6px;text-align:center;}
-.dep-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12.5px;transition:background .1s;}
+.field .dep-item{display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border-radius:6px;
+  cursor:pointer;font-size:12.5px;letter-spacing:normal;text-transform:none;transition:background .1s;}
 .dep-item:hover{background:var(--bg-raised-2);}
 .dep-item.on{background:rgba(62,214,181,0.1);}
 .dep-check{width:18px;height:18px;flex:0 0 auto;border:1px solid var(--grid-line-strong);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent-ok);font-weight:700;}
@@ -746,14 +789,13 @@ var PROJ_STATUS_LABEL = {not_started:"未开始", in_progress:"进行中", done:
 var PROJ_COLORS = ["#5B8DEF","#B980F0","#4FD1C5","#F2789F","#FDBA74","#8BE05A"];
 
 var state = { projects: [], milestones: [], groupBy: "project", activeTab: "timeline",
-  filterStatus: "all", filterType: "all", showDeps: true, showCP: false,
+  filterStatus: "all", filterType: "all", timelineCompact: false, showDeps: false, showCP: false,
   filterProjStatus: "active",   // active = 未归档且未暂停；也可为 all 或某个具体状态
   filterPlatform: "all",        // 硬件平台过滤；all 或具体平台名
   projView: "board",
   zoom: "fit",                  // 时间线缩放：fit 自适应，或每日像素数（"26"/"8"/"3"）            // 项目列表的视图：board（看板）| list（列表）
   hideDoneTasks: false,         // 隐藏「已完成」任务（三个视图共用）
-  // which stat card details are expanded; conflicts open by default
-  statOpen: { projects: false, month: false, conflicts: true } }; // filterType: all | milestone | task
+  openStat: null }; // filterType: all | milestone | task
 // mode: "dark" | "light" | "system" | "schedule"
 var themeSettings = { mode: "dark", dayStart: "07:00", nightStart: "19:00" };
 // date(YYYY-MM-DD) -> "holiday" (放假) | "workday" (调休上班)
@@ -763,8 +805,8 @@ var calDraft = null;     // working copy of calendarMarks while modal is open
 // Remembered horizontal scroll of the timeline, so re-renders don't jump back to the start.
 // null = not set yet, so the first render centres on today.
 var timelineScrollLeft = null;
-// Set when a pan gesture ends, so the ensuing click on a bar is ignored once.
-var suppressNextBarClick = false;
+var timelineScrollTop = 0;
+var timelineCollapsed = new Set();
 // Which project blocks are collapsed in the projects list view (id -> true).
 var projListCollapsed = {};
 
@@ -1804,12 +1846,6 @@ function addDays(iso, n){ var d=toDate(iso); d.setDate(d.getDate()+n); return is
 function daysBetween(a,b){ return Math.round((toDate(b)-toDate(a))/86400000); }
 function fmtShort(s){ var d=toDate(s); return (d.getMonth()+1)+"/"+d.getDate(); }
 function monthStartISO(iso){ var d=toDate(iso); d.setDate(1); return isoOf(d); }
-function currentMonthRange(){
-  var d = new Date();
-  var start = new Date(d.getFullYear(), d.getMonth(), 1);
-  var end = new Date(d.getFullYear(), d.getMonth()+1, 0);
-  return { start: isoOf(start), end: isoOf(end) };
-}
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
 /* ---------- persistence ---------- */
@@ -2568,15 +2604,18 @@ function workdayGap(aISO, bISO){
 }
 
 /* ---------- conflict detection ---------- */
+function isOpenPlanningTask(task){
+  var project = getProject(task.projectId);
+  if(!project || task.status === "done") return false;
+  var status = projStatus(project);
+  return status === "in_progress" || status === "not_started";
+}
+
 function computeConflicts(){
-  var byOwner = {};
+  var byOwner = Object.create(null);
   state.milestones.forEach(function(m){
     var owner = (m.owner || "").trim();
-    if(!owner) return;
-    if(!m.start || !m.end) return;   // scheduling not set yet — can't conflict
-    // Archived / paused projects shouldn't raise staffing alarms.
-    var mp = getProject(m.projectId);
-    if(mp && (projStatus(mp) === "archived" || projStatus(mp) === "paused")) return;
+    if(!owner || !m.start || !m.end || !isOpenPlanningTask(m)) return;
     (byOwner[owner] = byOwner[owner] || []).push(m);
   });
   var conflicts = [];
@@ -2630,13 +2669,39 @@ function showToast(msg, isErr){
 }
 
 /* ---------- modal helpers ---------- */
-function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
-function openModalHTML(html){
+var taskPanelTrigger = null;
+function closeModal(){
+  var root = document.getElementById("modalRoot");
+  var wasTaskPanel = !!root.querySelector(".task-panel");
+  root.innerHTML = "";
+  if(!wasTaskPanel) return;
+  document.getElementById("app").inert = false;
+  var trigger = taskPanelTrigger;
+  taskPanelTrigger = null;
+  if(!trigger || !trigger.isConnected){
+    trigger = trigger && trigger.closest(".risk-task")
+      ? document.querySelector('#statsStrip [aria-expanded="true"]')
+      : document.querySelector(".tab.active");
+  }
+  if(trigger) trigger.focus({ preventScroll: true });
+}
+function openModalHTML(html, taskPanel){
   document.getElementById("modalRoot").innerHTML =
-    '<div class="modal-backdrop" id="modalBackdrop"><div class="modal">' + html + '</div></div>';
-  document.getElementById("modalBackdrop").addEventListener("click", function(e){
+    '<div class="modal-backdrop' + (taskPanel ? ' task-panel-backdrop' : '') + '" id="modalBackdrop"><div ' +
+    (taskPanel ? 'class="modal task-panel" role="dialog" aria-modal="true" aria-labelledby="taskPanelTitle"' : 'class="modal"') +
+    '>' + html + '</div></div>';
+  var backdrop = document.getElementById("modalBackdrop");
+  backdrop.addEventListener("click", function(e){
     if(e.target.id === "modalBackdrop") closeModal();
   });
+  if(taskPanel){
+    taskPanelTrigger = document.activeElement;
+    document.getElementById("app").inert = true;
+    backdrop.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ e.preventDefault(); closeModal(); }
+    });
+    document.getElementById("mClose").focus();
+  }
 }
 
 function openConfirm(message, onYes){
@@ -3181,6 +3246,8 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
     return '<option value="' + k + '"' + sel + '>' + STATUS_LABEL[k] + '</option>';
   }).join("");
   var heading = isEdit ? "编辑任务" : (isChild ? "新建子任务" : "新建里程碑");
+  var wasUnscheduled = isEdit && (!m.start || !m.end);
+  var dateRequired = wasUnscheduled ? "" : " *";
 
   // A task with children is scheduled by its subtree: owner, dates, workdays and status
   // are all derived, so the form shows them read-only rather than inviting edits that
@@ -3189,7 +3256,11 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
   var isParent = kidCount > 0;
   var ro = isParent ? " disabled" : "";
   var derivedNote = isParent
-    ? '<div class="parent-derived-note">本任务有 ' + kidCount + ' 个子任务，开始/结束日期、工时与状态由子任务推导，责任人由子任务承担，均不在此编辑。前置任务依赖仍可设置，将按推导出的日期排期。</div>'
+    ? '<div class="parent-derived-note">日期、工时和状态由子任务汇总。选择子任务可调整排期或责任人。' +
+      '<div class="task-child-links">' + childrenOf(m.id).map(function(child){
+        return '<button class="btn small" type="button" data-task-child="' + escapeHtml(child.id) + '">' +
+          escapeHtml(child.title) + '</button>';
+      }).join("") + '</div></div>'
     : '';
 
   // Parent context bar (child tasks only)
@@ -3216,8 +3287,8 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
       '</div></div>';
 
   openModalHTML(
-    '<div class="modal-head"><h2>' + heading + '</h2>' +
-      '<button class="btn ghost small" id="mClose">✕</button></div>' +
+    '<div class="modal-head"><h2 id="taskPanelTitle">' + heading + '</h2>' +
+      '<button class="btn ghost small" aria-label="关闭" id="mClose">✕</button></div>' +
     '<div class="modal-body">' +
       parentBar +
       '<div class="field"><label>所属项目 *</label><select id="fProj"' + (isChild ? " disabled" : "") + '>' + projOptions + '</select>' +
@@ -3225,14 +3296,14 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
       '<div class="field"><label>任务标题 *</label><input type="text" id="fTitle" value="' + escapeHtml(m.title) + '" placeholder="例如：SIL 仿真测试"></div>' +
       msField +
       derivedNote +
-      '<div class="field"><label>责任人' + (isParent ? '（由子任务承担）' : '') + '</label><input type="text" id="fOwner" value="' + escapeHtml(isParent ? "" : m.owner) + '" placeholder="例如：王工（用于检测人力冲突）"' + ro + '></div>' +
+      '<div class="field"><label for="fOwner">责任人' + (isParent ? '（由子任务承担）' : '') + '</label><input type="text" id="fOwner" value="' + escapeHtml(isParent ? "" : m.owner) + '" placeholder="例如：王工"' + ro + '></div>' +
       '<div class="field-row">' +
-        '<div class="field"><label>开始日期 *' + (isParent ? '（推导）' : '') + '</label><input type="date" id="fStart" value="' + m.start + '"' + ro + '></div>' +
-        '<div class="field"><label>结束日期 *' + (isParent ? '（推导）' : '') + '</label><input type="date" id="fEnd" value="' + m.end + '"' + ro + '></div>' +
+        '<div class="field"><label for="fStart">开始日期' + dateRequired + (isParent ? '（推导）' : '') + '</label><input type="date" id="fStart" value="' + escapeHtml(m.start) + '"' + ro + '></div>' +
+        '<div class="field"><label for="fEnd">结束日期' + dateRequired + (isParent ? '（推导）' : '') + '</label><input type="date" id="fEnd" value="' + escapeHtml(m.end) + '"' + ro + '></div>' +
       '</div>' +
       '<div class="field">' +
         '<label>工时（工作日）' + (isParent ? '（推导）' : '') + '</label>' +
-        '<input type="number" id="fWorkdays" min="1" step="1" value="' + (m.workdays || countWorkdays(m.start, m.end)) + '"' + ro + '>' +
+        '<input type="number" id="fWorkdays" min="1" step="1" value="' + (m.workdays || (wasUnscheduled ? 1 : countWorkdays(m.start, m.end))) + '"' + ro + '>' +
         '<div class="field-hint" id="fWorkHint">设置工时后自动按开始日期推算结束日期，自动跳过节假日与周末（调休上班日计为工作日）</div>' +
       '</div>' +
       '<div class="field" id="fDepsField">' +
@@ -3240,16 +3311,22 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
         '<div class="deps-box" id="fDepsBox"></div>' +
         '<div class="field-hint">选择需先完成的任务；本任务将自动从前置全部完成后的下一个工作日开始。前置改期时本任务及其下游会自动顺延。</div>' +
       '</div>' +
-      '<div class="field"><label>状态' + (isParent ? '（由子任务推导）' : '') + '</label><select id="fStatus"' + ro + '>' + statusOptions + '</select></div>' +
-      '<div class="field-error" id="fErr"></div>' +
+      '<div class="field"><label for="fStatus">状态' + (isParent ? '（由子任务推导）' : '') + '</label><select id="fStatus"' + ro + '>' + statusOptions + '</select></div>' +
+      '<div class="field-error" role="alert" id="fErr"></div>' +
       '<div class="modal-actions">' +
         (isEdit ? '<button class="btn danger" id="mDelete" style="margin-right:auto;">删除</button>' : '') +
         '<button class="btn" id="mCancel">取消</button>' +
         '<button class="btn primary" id="mSave">保存</button>' +
       '</div>' +
-    '</div>'
+    '</div>', isEdit
   );
 
+  document.getElementById("modalRoot").querySelectorAll("[data-task-child]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var child = getTask(btn.getAttribute("data-task-child"));
+      if(child){ closeModal(); openMilestoneModal(child); }
+    });
+  });
   var chosenParentId = m.parentId || null;
   var clearParentBtn = document.getElementById("fClearParent");
   if(clearParentBtn){
@@ -3414,13 +3491,17 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
     var end = document.getElementById("fEnd").value;
     var status = document.getElementById("fStatus").value;
     var err = document.getElementById("fErr");
-    if(!title || !start || !end){
-      err.textContent = "请填写标题、开始日期与结束日期"; err.style.display = "block"; return;
+    if(!title){
+      err.textContent = "请填写任务标题"; err.style.display = "block"; return;
     }
-    if(end < start){
+    var keepUnscheduled = wasUnscheduled && ((!start && !end) || (start === (m.start || "") && end === (m.end || "")));
+    if((!start || !end) && !keepUnscheduled){
+      err.textContent = "请填写开始日期与结束日期"; err.style.display = "block"; return;
+    }
+    if(start && end && end < start){
       err.textContent = "结束日期不能早于开始日期"; err.style.display = "block"; return;
     }
-    var workdays = countWorkdays(start, end);
+    var workdays = start && end ? countWorkdays(start, end) : Math.max(1, parseInt(elWork.value, 10) || 1);
     // Child tasks inherit the parent's project and can never be milestones.
     if(chosenParentId){
       var pt = getTask(chosenParentId);
@@ -3455,142 +3536,123 @@ function openMilestoneModal(existing, presetProjectId, presetParentId){
 }
 
 /* ---------- render: stats ---------- */
+var STAT_LIST_CAP = 12;
+var statDetailLimit = STAT_LIST_CAP;
+
 function renderStats(conflictsInfo){
-  var monthRange = currentMonthRange();
-  var monthTasks = state.milestones.filter(function(m){
-    return m.status !== "done" && m.start && m.end && m.start <= monthRange.end && m.end >= monthRange.start;
+  var today = todayISO();
+  var soon = addDays(today, 6);
+  var overdue = [], upcoming = [], unassigned = [], unscheduled = [];
+  state.milestones.forEach(function(task){
+    if(!isOpenPlanningTask(task)) return;
+    var dated = task.start && task.end;
+    if(task.isMilestone && dated && task.end >= today && task.end <= soon) upcoming.push(task);
+    // Parent tasks inherit their dates and responsibility from the work below them.
+    if(childrenOf(task.id).length) return;
+    if(dated && task.end < today) overdue.push(task);
+    if(!(task.owner || "").trim()) unassigned.push(task);
+    if(!dated) unscheduled.push(task);
   });
-  var activeProjectList = state.projects.filter(function(p){
-    return projStatus(p) === "in_progress";
-  });
+  function byDue(a,b){ return (a.end || "").localeCompare(b.end || ""); }
+  var projects = state.projects.filter(function(p){ return projStatus(p) === "in_progress"; });
+  var stats = {
+    projects: { label: "进行中项目", items: projects, unit: "个", detail: "共 " + state.projects.length + " 个项目" },
+    overdue: { label: "逾期任务", items: overdue.sort(byDue), unit: "项", tone: "crit", detail: "未完成且计划结束日期已过" },
+    upcoming: { label: "近期里程碑", items: upcoming.sort(byDue), unit: "项", tone: "warn", detail: today + " 至 " + soon + " 到期" },
+    unassigned: { label: "未分配任务", items: unassigned, unit: "项", tone: "warn" },
+    unscheduled: { label: "未排期任务", items: unscheduled, unit: "项", tone: "warn" },
+    conflicts: { label: "排期重叠", items: conflictsInfo.conflicts, unit: "对", tone: "crit", detail: "同一责任人负责的未完成任务日期重叠" }
+  };
+  var strip = document.getElementById("statsStrip");
+  strip.innerHTML = Object.keys(stats).map(function(key){
+    var stat = stats[key];
+    var open = state.openStat === key;
+    var tone = stat.items.length && stat.tone ? " " + stat.tone : "";
+    return '<button type="button" class="stat-card clickable' + tone + (open ? " open" : "") + '" data-stat="' + key +
+      '" aria-controls="conflictPanel" aria-expanded="' + open + '">' +
+      '<span class="stat-label">' + stat.label + '<span class="stat-chev' + (open ? " open" : "") + '" aria-hidden="true">▾</span></span>' +
+      '<span class="stat-value">' + stat.items.length + ' <span class="stat-unit">' + stat.unit + '</span></span></button>';
+  }).join("");
 
-  function chev(open){ return '<span class="stat-chev' + (open ? " open" : "") + '">▾</span>'; }
-
-  var html =
-    '<div class="stat-card clickable' + (state.statOpen.projects ? " open" : "") + '" data-stat="projects">' +
-      '<div class="stat-label">进行中项目' + chev(state.statOpen.projects) + '</div>' +
-      '<div class="stat-value">' + activeProjectList.length + ' <span style="font-size:14px;color:var(--text-dim);">/ ' + state.projects.length + '</span></div></div>' +
-    '<div class="stat-card warn clickable' + (state.statOpen.month ? " open" : "") + '" data-stat="month">' +
-      '<div class="stat-label">本月待关注里程碑' + chev(state.statOpen.month) + '</div>' +
-      '<div class="stat-value">' + monthTasks.length + '</div></div>' +
-    '<div class="stat-card clickable ' + (conflictsInfo.conflicts.length ? "crit" : "") + (state.statOpen.conflicts ? " open" : "") + '" data-stat="conflicts">' +
-      '<div class="stat-label">人力资源冲突' + chev(state.statOpen.conflicts) + '</div>' +
-      '<div class="stat-value">' + conflictsInfo.conflicts.length + '</div></div>';
-  document.getElementById("statsStrip").innerHTML = html;
-
-  document.querySelectorAll(".stat-card.clickable").forEach(function(card){
+  strip.querySelectorAll("[data-stat]").forEach(function(card){
     card.addEventListener("click", function(){
       var key = card.getAttribute("data-stat");
-      state.statOpen[key] = !state.statOpen[key];
+      state.openStat = state.openStat === key ? null : key;
+      statDetailLimit = STAT_LIST_CAP;
       renderStats(conflictsInfo);
-      renderStatDetails(conflictsInfo, monthTasks, activeProjectList);
+      strip.querySelector('[data-stat="' + key + '"]').focus({ preventScroll: true });
     });
   });
-  renderStatDetails(conflictsInfo, monthTasks, activeProjectList);
+  renderStatDetails(stats);
 }
 
-// Detail panels shown under the stats strip for whichever cards are expanded.
-// How many rows each expandable stat panel renders before collapsing the rest behind a
-// "show all" button. These lists grow with the square of the plan's size (conflicts are
-// pairs), and rendering thousands of rows on every re-render was the single largest cost
-// once several dozen projects were loaded — in every tab, not just the timeline.
-var STAT_LIST_CAP = 12;
-var statShowAll = { month: false, conflicts: false };
-function renderStatDetails(conflictsInfo, monthTasks, activeProjectList){
+function riskTaskRow(task){
+  var dates = task.start && task.end
+    ? (task.start === task.end ? task.start : task.start + " 至 " + task.end)
+    : "未排期";
+  return '<button type="button" class="sd-row risk-task" data-open-task="' + escapeHtml(task.id) + '">' +
+    '<span class="sd-name">' + (task.isMilestone ? '<span class="ms-tag" aria-hidden="true">◆</span>' : '') + escapeHtml(task.title) + '</span>' +
+    '<span class="sd-sub">' + escapeHtml(projName(task.projectId)) + '</span>' +
+    '<span class="sd-owner">' + escapeHtml(task.owner || (childrenOf(task.id).length ? "由子任务负责" : "未分配")) + '</span>' +
+    '<span class="sd-meta">' + escapeHtml(dates) + '</span></button>';
+}
+
+function riskOverlapRow(pair){
+  var start = pair.a.start > pair.b.start ? pair.a.start : pair.b.start;
+  var end = pair.a.end < pair.b.end ? pair.a.end : pair.b.end;
+  start = escapeHtml(start);
+  end = escapeHtml(end);
+  return '<div class="risk-overlap"><div class="risk-overlap-heading"><b>' + escapeHtml(pair.owner) + '</b><span>重叠 <time datetime="' +
+    start + '">' + start + '</time>' + (start !== end ? ' 至 <time datetime="' + end + '">' + end + '</time>' : '') + '</span></div>' +
+    riskTaskRow(pair.a) + riskTaskRow(pair.b) + '</div>';
+}
+
+function renderStatDetails(stats){
   var root = document.getElementById("conflictPanel");
-  if(!root) return;
-  var out = "";
-  function moreBtn(key, total, shown){
-    return '<button class="btn ghost small sd-more" data-stat-more="' + key + '">显示全部 ' +
-      total + ' 条（当前显示 ' + shown + ' 条）</button>';
+  var key = state.openStat;
+  if(!key){
+    root.innerHTML = "";
+    delete root.dataset.statDetail;
+    return;
   }
-
-  // --- 进行中项目 ---
-  if(state.statOpen.projects){
-    if(activeProjectList.length === 0){
-      out += '<div class="stat-detail"><div class="sd-title">进行中项目</div><div class="sd-empty">暂无进行中的项目</div></div>';
-    } else {
-      // one pass over the tasks instead of two filters per project
-      var tally = Object.create(null);
-      state.milestones.forEach(function(m){
-        var t = tally[m.projectId] || (tally[m.projectId] = { open: 0, total: 0 });
-        t.total++;
-        if(m.status !== "done") t.open++;
-      });
-      var rows = activeProjectList.map(function(p){
-        var cnt = tally[p.id] || { open: 0, total: 0 };
-        var open = cnt.open, total = cnt.total;
-        var sub = [p.client, p.platform].filter(Boolean).join(" · ");
-        return '<div class="sd-row" data-goto-proj="' + p.id + '">' +
-          '<span class="swatch" style="background:' + p.color + '"></span>' +
-          '<span class="sd-name">' + escapeHtml(p.name) + '</span>' +
-          (sub ? '<span class="sd-sub">' + escapeHtml(sub) + '</span>' : '') +
-          '<span class="sd-meta"><span class="proj-status-badge ps-' + projStatus(p) + '">' + PROJ_STATUS_LABEL[projStatus(p)] + '</span> ' + open + ' 个未完成 / 共 ' + total + '</span></div>';
-      }).join("");
-      out += '<div class="stat-detail"><div class="sd-title">进行中项目（' + activeProjectList.length + '）</div>' + rows + '</div>';
-    }
+  var list = root.querySelector(".risk-detail-list");
+  var scroll = list && root.dataset.statDetail === key ? list.scrollTop : 0;
+  root.dataset.statDetail = key;
+  var stat = stats[key];
+  var shown = stat.items.slice(0, statDetailLimit);
+  var rows;
+  if(key === "projects"){
+    rows = shown.map(function(project){
+      var tasks = tasksOfProject(project.id);
+      var open = tasks.filter(function(task){ return task.status !== "done"; }).length;
+      return '<button type="button" class="sd-row" data-goto-proj="' + escapeHtml(project.id) + '">' +
+        '<span class="swatch" style="background:' + project.color + '"></span>' +
+        '<span class="sd-name">' + escapeHtml(project.name) + '</span>' +
+        '<span class="sd-meta">' + open + ' 个未完成 / 共 ' + tasks.length + '</span></button>';
+    }).join("");
+  } else {
+    rows = shown.map(key === "conflicts" ? riskOverlapRow : riskTaskRow).join("");
   }
+  var remaining = stat.items.length - shown.length;
+  root.innerHTML = '<div class="stat-detail"><h2 class="risk-detail-title" id="riskDetailTitle">' +
+    '<span>' + stat.label + ' · ' + stat.items.length + ' ' + stat.unit + '</span>' +
+    (stat.detail ? '<small>' + stat.detail + '</small>' : '') + '</h2>' +
+    (shown.length ? '<div class="risk-detail-list" role="group" aria-labelledby="riskDetailTitle">' + rows + '</div>' :
+      '<div class="sd-empty" role="status">当前没有' + stat.label + '</div>') +
+    (remaining ? '<button type="button" class="btn ghost small sd-more" data-stat-more>再显示 ' +
+      Math.min(remaining, STAT_LIST_CAP) + ' 条（剩余 ' + remaining + ' 条）</button>' : '') + '</div>';
 
-  // --- 本月待关注里程碑 ---
-  if(state.statOpen.month){
-    if(monthTasks.length === 0){
-      out += '<div class="stat-detail"><div class="sd-title">本月待关注里程碑</div><div class="sd-empty">本月没有待关注的里程碑</div></div>';
-    } else {
-      var sorted = monthTasks.slice().sort(function(a,b){ return a.end < b.end ? -1 : (a.end > b.end ? 1 : 0); });
-      var mCapped = statShowAll.month ? sorted : sorted.slice(0, STAT_LIST_CAP);
-      var mrows = mCapped.map(function(m){
-        return '<div class="sd-row" data-open-task="' + m.id + '">' +
-          '<span class="pill ' + m.status + '">' + STATUS_LABEL[m.status] + '</span>' +
-          '<span class="sd-name">' + (m.isMilestone ? '<span class="ms-tag">◆</span>' : '') + escapeHtml(m.title) + '</span>' +
-          '<span class="sd-sub">' + escapeHtml(projName(m.projectId)) + '</span>' +
-          (m.owner ? '<span class="sd-owner">' + escapeHtml(m.owner) + '</span>' : '') +
-          '<span class="sd-meta">' + fmtShort(m.start) + '–' + fmtShort(m.end) + '</span></div>';
-      }).join("");
-      out += '<div class="stat-detail"><div class="sd-title">本月待关注里程碑（' + monthTasks.length + '）</div>' + mrows +
-        (sorted.length > mCapped.length ? moreBtn("month", sorted.length, mCapped.length) : '') + '</div>';
-    }
-  }
-
-  // --- 人力资源冲突 ---
-  if(state.statOpen.conflicts){
-    if(conflictsInfo.conflicts.length === 0){
-      out += '<div class="conflict-panel clear">✓ 当前没有检测到人力资源冲突</div>';
-    } else {
-      var allC = conflictsInfo.conflicts;
-      var cCapped = statShowAll.conflicts ? allC : allC.slice(0, STAT_LIST_CAP);
-      var items = cCapped.map(function(c){
-        return '<div class="conflict-item"><span class="tag">冲突</span><b>' + escapeHtml(c.owner) + '</b> 同时负责 ' +
-          '「' + escapeHtml(projName(c.a.projectId)) + ' · ' + escapeHtml(c.a.title) + '」(' + fmtShort(c.a.start) + '–' + fmtShort(c.a.end) + ') 与 ' +
-          '「' + escapeHtml(projName(c.b.projectId)) + ' · ' + escapeHtml(c.b.title) + '」(' + fmtShort(c.b.start) + '–' + fmtShort(c.b.end) + ')，建议重新安排人力</div>';
-      }).join("");
-      out += '<div class="conflict-panel alert"><div class="conflict-title">⚠ 检测到 ' + allC.length + ' 处人力冲突</div>' + items +
-        (allC.length > cCapped.length ? moreBtn("conflicts", allC.length, cCapped.length) : '') + '</div>';
-    }
-  }
-
-  root.innerHTML = out;
-
-  root.querySelectorAll("[data-stat-more]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      statShowAll[btn.getAttribute("data-stat-more")] = true;
-      renderStatDetails(conflictsInfo, monthTasks, activeProjectList);
+  list = root.querySelector(".risk-detail-list");
+  if(list) list.scrollTop = scroll;
+  var more = root.querySelector("[data-stat-more]");
+  if(more){
+    more.addEventListener("click", function(){
+      statDetailLimit += STAT_LIST_CAP;
+      renderStatDetails(stats);
+      var target = root.querySelector("[data-stat-more]") || root.querySelector(".risk-detail-list button:last-child");
+      if(target) target.focus({ preventScroll: true });
     });
-  });
-
-  // clicking a project row jumps to the projects tab
-  root.querySelectorAll("[data-goto-proj]").forEach(function(el){
-    el.addEventListener("click", function(){
-      state.activeTab = "projects";
-      renderAll();
-    });
-  });
-  // clicking a milestone row opens its editor
-  root.querySelectorAll("[data-open-task]").forEach(function(el){
-    el.addEventListener("click", function(){
-      var m = getTask(el.getAttribute("data-open-task"));
-      if(m) openMilestoneModal(m);
-    });
-  });
+  }
 }
 
 /* ---------- render: timeline tab ---------- */
@@ -3614,10 +3676,39 @@ function monthTicks(range){
   var endD = toDate(range.end);
   while(d <= endD){
     var iso = isoOf(d);
-    ticks.push({ label: (d.getFullYear()) + "年" + (d.getMonth()+1) + "月", offset: daysBetween(range.start, iso) * DAY_W });
+    var offset = Math.max(0, daysBetween(range.start, iso)) * DAY_W;
+    // Leave space for the label at wide date ranges.
+    if(!ticks.length || offset - ticks[ticks.length - 1].offset >= 76){
+      ticks.push({ label: (d.getFullYear()) + "年" + (d.getMonth()+1) + "月", offset: offset });
+    }
     d.setMonth(d.getMonth()+1);
   }
   return ticks;
+}
+
+function weekTicks(range, todayOffset){
+  if(DAY_W < 8) return "";
+  var firstDay = toDate(range.start).getDay();
+  var offsetDays = (8 - firstDay) % 7;
+  var html = "";
+  for(var date = addDays(range.start, offsetDays); date <= range.end; date = addDays(date, 7)){
+    var x = daysBetween(range.start, date) * DAY_W;
+    if(todayOffset !== null && x > todayOffset - 44 && x < todayOffset + 74) continue;
+    html += '<div class="week-tick" style="left:' + x + 'px;">' + fmtShort(date) + '</div>';
+  }
+  return html;
+}
+
+function dayTicks(range, today){
+  var html = "";
+  for(var date = range.start, x = 0; date <= range.end; date = addDays(date, 1), x += DAY_W){
+    var isToday = date === today;
+    var label = isToday ? "今天 " + date : date;
+    html += '<time class="day-tick' + (isToday ? ' is-today' : '') + '" datetime="' + date +
+      '" title="' + label + '" aria-label="' + label + '"' + (isToday ? ' aria-current="date"' : '') +
+      ' style="left:' + x + 'px;">' + Number(date.slice(-2)) + '</time>';
+  }
+  return html;
 }
 
 function passesFilter(m){
@@ -3642,19 +3733,12 @@ function passesFilter(m){
    inside a skipped row forces it to lay out, which would undo the whole thing. So the
    connectors derive x/width from the same date arithmetic that positioned the bars, and
    take y from the row boxes, which are laid out even when their contents are skipped. */
-var TL_LABEL_W = 172;
-var TL_LANE_H = 38;          // .lane height
-var TL_BAR_TOP = 6;          // .bar top within its lane
-var TL_BAR_H = 26;           // .bar height
 var tlPaint = null;          // { lanes: [{items,color}], range } — set by renderTimelineTab
 
 function tlBarX(m, range){ return daysBetween(range.start, m.start) * DAY_W; }
 function tlBarW(m, range){
-  var raw = (daysBetween(m.start, m.end) + 1) * DAY_W - (DAY_W >= 8 ? 4 : 1);
-  // A 40px floor keeps a one-day bar readable at full zoom, but at small scales it would
-  // make every bar the same size and overlap its neighbours, so it shrinks with the scale.
-  var floor = DAY_W >= 12 ? 40 : (DAY_W >= 5 ? 14 : 4);
-  return Math.max(raw, floor);
+  var days = daysBetween(m.start, m.end) + 1;
+  return Math.max(1, days * DAY_W - (DAY_W >= 8 ? 3 : 0));
 }
 
 function tlBarHtml(m, color, range, cpm, cpActive, conflictIds){
@@ -3664,7 +3748,7 @@ function tlBarHtml(m, color, range, cpm, cpActive, conflictIds){
   var cpInfo = cpm.tasks[m.id];
   var isCritical = cpActive && cpInfo && cpInfo.critical;
   var isDimmed = cpActive && cpInfo && !cpInfo.critical;
-  var cls = "bar status-" + m.status + (isConflict ? " conflict" : "") + (m.isMilestone ? " is-milestone" : "") + (isCritical ? " critical-path" : "") + (isDimmed ? " cp-dimmed" : "");
+  var cls = "bar status-" + m.status + (width < 42 ? " short" : "") + (isConflict ? " conflict" : "") + (m.isMilestone ? " is-milestone" : "") + (isCritical ? " critical-path" : "") + (isDimmed ? " cp-dimmed" : "");
   var typeLabel = m.isMilestone ? "里程碑" : "普通任务";
   var depNames = (m.deps && m.deps.length) ? m.deps.map(function(id){ var d=getTask(id); return d?d.title:""; }).filter(Boolean) : [];
   var cpLine = "";
@@ -3681,9 +3765,34 @@ function tlBarHtml(m, color, range, cpm, cpActive, conflictIds){
     (depNames.length ? "前置：" + escapeHtml(depNames.join("、")) + "\n" : "") +
     cpLine +
     "状态：" + STATUS_LABEL[m.status];
-  var icon = m.isMilestone ? '<span class="ms-icon">◆</span>' : '<span class="dot"></span>';
-  var depMark = (m.deps && m.deps.length) ? '<span class="dep-mark">🔗</span>' : '';
-  return '<div class="' + cls + '" style="left:' + left + 'px;width:' + width + 'px;background:' + color + ';" title="' + title + '" data-open-ms="' + m.id + '" data-task-id="' + m.id + '">' + icon + escapeHtml(m.title) + depMark + '</div>';
+  var icon = m.isMilestone ? '<span class="ms-icon" aria-hidden="true">◆</span>' : '';
+  return '<button type="button" class="' + cls + '" style="left:' + left + 'px;width:' + width + 'px;background:' + color + ';" title="' + title +
+    '" aria-label="' + escapeHtml(m.title + " · " + m.start + " 至 " + m.end) + '" data-open-ms="' + escapeHtml(m.id) + '" data-task-id="' + escapeHtml(m.id) + '">' + icon +
+    '<span class="bar-title">' + escapeHtml(m.title) + '</span></button>';
+}
+
+function timelineTaskDates(m){
+  var first = m.start.slice(0, 4) + "/" + fmtShort(m.start);
+  var html = '<time datetime="' + m.start + '">' + first + '</time>';
+  if(m.end !== m.start){
+    var last = fmtShort(m.end);
+    if(m.end.slice(0, 4) !== m.start.slice(0, 4)) last = m.end.slice(0, 4) + "/" + last;
+    html += '<span>至 <time datetime="' + m.end + '">' + last + '</time></span>';
+  }
+  return '<span class="tl-task-dates" aria-label="计划日期">' + html + '</span>';
+}
+
+function timelineTaskLabel(m, level, conflictIds){
+  var context = state.groupBy === "project" ? (m.owner || "未分配") : projName(m.projectId);
+  var conflict = !!conflictIds[m.id];
+  var meta = context + " · " + (conflict ? "排期重叠" : STATUS_LABEL[m.status]);
+  return '<button type="button" class="tl-task-label" style="--tl-indent:' + Math.min(24, (level - 1) * 8) +
+    'px;" title="' + escapeHtml(m.title + " · " + meta + " · " + m.start + " 至 " + m.end) +
+    '" data-open-ms="' + escapeHtml(m.id) + '">' +
+    (m.isMilestone ? '<span class="tl-task-mark" aria-label="里程碑">◆</span>' : '') +
+    '<span class="tl-task-copy"><span class="tl-label-text">' + escapeHtml(m.title) + '</span>' + timelineTaskDates(m) +
+    '<span class="tl-label-text tl-task-meta' + (conflict ? ' alert' : '') + '">' + escapeHtml(meta) +
+    '</span></span></button>';
 }
 
 function renderTimelineTab(conflictsInfo){
@@ -3704,40 +3813,49 @@ function renderTimelineTab(conflictsInfo){
   var range = getTimelineRange(visible);
   var totalDays = daysBetween(range.start, range.end) + 1;
   DAY_W = pickDayWidth(totalDays);
-  document.documentElement.style.setProperty("--week-w", (DAY_W * 7) + "px");
-  document.documentElement.style.setProperty("--row-w", (TL_LABEL_W + totalDays * DAY_W) + "px");
-  document.documentElement.classList.toggle("tl-dense", DAY_W < 12);
   var totalWidth = totalDays * DAY_W;
   var ticks = monthTicks(range);
   var todayOffset = null;
   var t = todayISO();
   if(t >= range.start && t <= range.end){ todayOffset = daysBetween(range.start, t) * DAY_W; }
 
-  var cpm = computeCriticalPaths();
   var cpActive = (state.groupBy === "project" && state.showCP);
+  var cpm = cpActive ? computeCriticalPaths() : { projects: {}, tasks: {} };
 
   var groups;
   if(state.groupBy === "project"){
+    var visibleIds = new Set(visible.map(function(m){ return m.id; }));
     groups = visibleProjects().map(function(p){
-      return { label: p.name, color: p.color, items: visible.filter(function(m){ return m.projectId === p.id; }), projId: p.id };
-    });
+      var tree = projectTaskTree(p.id, false);
+      var rows = tree.filter(function(node){ return visibleIds.has(node.task.id); });
+      if(tree.length && !rows.length) return null;
+      return { key: "project:" + p.id, label: p.name, color: p.color, rows: rows, projId: p.id };
+    }).filter(Boolean);
   } else {
-    var byOwner = {};
-    var order = [];
+    var byOwner = new Map();
     visible.forEach(function(m){
       var o = (m.owner || "").trim() || "未分配";
-      if(!byOwner[o]){ byOwner[o] = []; order.push(o); }
-      byOwner[o].push(m);
+      if(!byOwner.has(o)) byOwner.set(o, []);
+      byOwner.get(o).push({ task: m, level: 1 });
     });
-    groups = order.map(function(o){ return { label: o, color: null, items: byOwner[o] }; });
+    groups = Array.from(byOwner, function(entry){
+      entry[1].sort(function(a,b){ return a.task.start.localeCompare(b.task.start); });
+      return { key: "owner:" + entry[0], label: entry[0], rows: entry[1] };
+    });
   }
 
-  var headerTicks = ticks.map(function(tk){
-    return '<div class="month-tick" style="left:' + tk.offset + 'px;">' + tk.label + '</div>';
+  var showDailyTicks = DAY_W >= 22;
+  var headerTicks = ticks.map(function(tk, index){
+    var nextOffset = index + 1 < ticks.length ? ticks[index + 1].offset : totalWidth;
+    return '<div class="month-tick" style="left:' + tk.offset + 'px;width:' + (nextOffset - tk.offset) + 'px;"><span>' +
+      tk.label + '</span></div>';
   }).join("");
-  var todayHtml = todayOffset !== null
-    ? '<div class="today-tick" style="left:' + todayOffset + 'px;"><div class="line"></div><div class="label">今天</div></div>'
-    : "";
+  if(showDailyTicks){
+    headerTicks += dayTicks(range, t);
+  } else {
+    headerTicks += weekTicks(range, todayOffset);
+    if(todayOffset !== null) headerTicks += '<div class="today-tick" style="left:' + todayOffset + 'px;">今天 ' + fmtShort(t) + '</div>';
+  }
 
   // Day-background stripes (weekend / holiday / makeup). These used to be repeated inside
   // every row's track, which multiplied one stripe per off-day by the number of rows — tens
@@ -3764,32 +3882,41 @@ function renderTimelineTab(conflictsInfo){
 
   var rowsHtml = "";
   if(groups.length === 0){
-    rowsHtml = '<div class="tl-row"><div class="tl-label" style="color:var(--text-dim);">暂无项目</div><div class="tl-track" style="width:' + totalWidth + 'px;"></div></div>';
+    rowsHtml = '<div class="tl-row"><div class="tl-label">' +
+      (state.projects.length ? '无符合条件的已排期任务' : '暂无项目') + '</div><div class="tl-track"></div></div>';
   } else {
-    groups.forEach(function(g){
-      var lanes = packLanes(g.items);
+    groups.forEach(function(g, groupIndex){
+      var collapsed = timelineCollapsed.has(g.key);
       var headerColor = g.color ? '<span class="swatch" style="background:' + g.color + '"></span>' : '';
       var cpSummary = "";
-      if(state.groupBy === "project" && g.projId && cpm.projects[g.projId]){
+      if(cpActive && cpm.projects[g.projId]){
         var ps = cpm.projects[g.projId];
         if(ps.endISO){
           cpSummary = '<span class="cp-summary" title="关键路径长度与预计完成日">关键路径 ' + ps.workdays + ' 工日 · 预计 ' + fmtShort(ps.endISO) + ' 完成</span>';
         }
       }
-      rowsHtml += '<div class="tl-row group-header"><div class="tl-label">' + headerColor + '<span>' + escapeHtml(g.label) + '</span><span class="cnt">' + g.items.length + '</span></div><div class="tl-track" style="width:' + totalWidth + 'px;">' + (cpSummary ? '<div class="cp-summary-wrap">' + cpSummary + '</div>' : '') + '</div></div>';
-      if(lanes.length === 0){
-        rowsHtml += '<div class="tl-row"><div class="tl-label"></div><div class="tl-track" style="width:' + totalWidth + 'px;"><div class="empty-lane-note">无符合条件的任务</div></div></div>';
-      } else {
-        lanes.forEach(function(lane){
-          var laneIdx = tlPaint.lanes.length;
-          tlPaint.lanes.push({ items: lane });
-          var barsHtml = lane.map(function(m){
-            var color = state.groupBy === "project" ? g.color : projColor(m.projectId);
-            return tlBarHtml(m, color, range, cpm, cpActive, conflictsInfo.conflictIds);
-          }).join("");
-          rowsHtml += '<div class="tl-row"><div class="tl-label"></div><div class="tl-track" style="width:' + totalWidth + 'px;"><div class="lane" data-lane="' + laneIdx + '">' + barsHtml + '</div></div></div>';
-        });
-      }
+      var groupLabel = headerColor + '<span class="tl-label-text">' + escapeHtml(g.label) + '</span><span class="cnt">' + g.rows.length + '</span>';
+      var groupControl = g.rows.length
+        ? '<button type="button" class="tl-group-toggle" data-tl-group="' + groupIndex + '" aria-expanded="' + !collapsed +
+          '" title="' + escapeHtml(g.label) + '"><span class="tl-caret" aria-hidden="true">' + (collapsed ? '▸' : '▾') +
+          '</span>' + groupLabel + '</button>'
+        : '<div class="tl-group-toggle" title="' + escapeHtml(g.label) + '">' + groupLabel + '</div>';
+      rowsHtml += '<div class="tl-row group-header"><div class="tl-label">' + groupControl + '</div><div class="tl-track">' +
+        (cpSummary ? '<div class="cp-summary-wrap">' + cpSummary + '</div>' : '') + '</div></div>';
+      if(collapsed) return;
+      var lanes = state.timelineCompact
+        ? packLanes(g.rows.map(function(node){ return node.task; }))
+        : g.rows.map(function(node){ return [node.task]; });
+      lanes.forEach(function(lane, index){
+        var laneIdx = tlPaint.lanes.length;
+        tlPaint.lanes.push({ items: lane });
+        var label = state.timelineCompact ? "" : timelineTaskLabel(lane[0], g.rows[index].level, conflictsInfo.conflictIds);
+        var barsHtml = lane.map(function(m){
+          return tlBarHtml(m, g.color || projColor(m.projectId), range, cpm, cpActive, conflictsInfo.conflictIds);
+        }).join("");
+        rowsHtml += '<div class="tl-row"><div class="tl-label">' + label + '</div><div class="tl-track">' +
+          '<div class="lane" data-lane="' + laneIdx + '">' + barsHtml + '</div></div></div>';
+      });
     });
   }
 
@@ -3809,44 +3936,74 @@ function renderTimelineTab(conflictsInfo){
     zoomOpts.map(function(o){
       return '<button data-zoom="' + o[0] + '" class="' + (String(state.zoom) === o[0] ? "active" : "") + '">' + o[1] + '</button>';
     }).join("") +
-    '</div><span class="zoom-note">' + totalDays + ' 天 · ' + DAY_W + 'px/天</span></div>';
+    '</div></div>';
 
   var html =
-    '<div class="panel-toolbar">' +
-      '<div class="segmented">' +
-        '<button data-group="project" class="' + (state.groupBy === "project" ? "active" : "") + '">按项目分组</button>' +
-        '<button data-group="owner" class="' + (state.groupBy === "owner" ? "active" : "") + '">按责任人分组</button>' +
+    '<div class="timeline-toolbar">' +
+      '<div class="timeline-toolbar-line">' +
+        '<div class="filter-group">' +
+          '<div class="segmented sm" role="group" aria-label="分组方式">' +
+            '<button data-group="project" aria-pressed="' + (state.groupBy === "project") + '" class="' + (state.groupBy === "project" ? "active" : "") + '">按项目</button>' +
+            '<button data-group="owner" aria-pressed="' + (state.groupBy === "owner") + '" class="' + (state.groupBy === "owner" ? "active" : "") + '">按责任人</button>' +
+          '</div>' +
+          '<button class="btn ghost small' + (state.timelineCompact ? ' on' : '') + '" id="fToggleCompact" aria-pressed="' + state.timelineCompact + '">紧凑视图</button>' +
+          (state.groupBy === "project" ? '<button class="btn ghost small' + (state.showDeps ? ' on' : '') + '" id="fToggleDeps" aria-pressed="' + state.showDeps + '">依赖线</button>' : '') +
+          (state.groupBy === "project" ? '<button class="btn ghost small' + (state.showCP ? ' on' : '') + '" id="fToggleCP" aria-pressed="' + state.showCP + '">关键路径</button>' : '') +
+        '</div>' +
+        '<div class="filter-group">' + zoomSeg +
+          '<button class="btn ghost small" id="fJumpToday" title="将时间线滚动到今天">回到今天</button>' +
+        '</div>' +
       '</div>' +
-      '<div class="filter-group">' +
+      '<div class="timeline-toolbar-line"><div class="filter-group">' +
         projStatusFilterHtml() +
-        zoomSeg +
-        '<span class="filter-label">筛选</span>' +
+        '<label class="filter-label" for="fFilterStatus">任务</label>' +
         '<select id="fFilterStatus" class="filter-select">' + statusSelHtml + '</select>' +
         typeSeg +
-        (state.groupBy === "project" ? '<button class="btn ghost small" id="fToggleDeps">' + (state.showDeps ? "隐藏依赖连线" : "显示依赖连线") + '</button>' : '') +
-        (state.groupBy === "project" ? '<button class="btn ghost small" id="fToggleCP">' + (state.showCP ? "隐藏关键路径" : "显示关键路径") + '</button>' : '') +
-        '<button class="btn ghost small" id="fJumpToday" title="将时间线滚动到今天">⦿ 今天</button>' +
-        (filterActive ? '<button class="btn ghost small" id="fFilterClear">清除筛选</button>' : '') +
-      '</div>' +
+        (filterActive ? '<button class="btn ghost small" id="fFilterClear">清除任务筛选</button>' : '') +
+      '</div></div>' +
     '</div>' +
-    '<div class="filter-summary">显示 ' + visible.length + ' / ' + state.milestones.length + ' 个任务' + (unscheduledCount > 0 ? '（另有 ' + unscheduledCount + ' 个未排期任务，可在项目列表中设置日期）' : '') + '</div>' +
+    '<div class="timeline-summary"><b>' + visible.length + ' 个已排期任务</b><span>' + range.start + ' 至 ' + range.end + '</span>' +
+      (unscheduledCount > 0 ? '<span>' + unscheduledCount + ' 个未排期，可在项目列表中设置日期</span>' : '') + '</div>' +
     (badDateTasks.length > 0
       ? '<div class="filter-summary" style="color:var(--accent-warn);">⚠ ' + badDateTasks.length + ' 个任务的日期偏离今天 10 年以上，疑似填错，已不在时间线显示：' +
         badDateTasks.slice(0, 5).map(function(m){ return escapeHtml(projName(m.projectId)) + "·" + escapeHtml(m.title) + "（" + m.start + " ~ " + m.end + "）"; }).join("；") +
         (badDateTasks.length > 5 ? " 等" : "") + '，请到项目列表修正日期</div>'
       : '') +
-    '<div class="timeline-table" id="timelineTable">' +
+    '<div class="timeline-table' + (state.timelineCompact ? '' : ' tl-detail') + (showDailyTicks ? ' tl-day-scale' : '') +
+      '" id="timelineTable" style="--tl-day-width:' + DAY_W + 'px;--week-w:' +
+      (DAY_W * 7) + 'px;--tl-week-offset:' + (((8 - toDate(range.start).getDay()) % 7) * DAY_W) +
+      'px;--tl-track-width:' + totalWidth + 'px;--tl-today-offset:' + (todayOffset || 0) + 'px;">' +
       dayBgLayer +
-      '<svg class="dep-svg" id="depSvg" width="' + totalWidth + '" style="left:172px;"></svg>' +
-      '<div class="tl-row tl-header-row"><div class="tl-label"></div><div class="tl-track" style="width:' + totalWidth + 'px;">' + headerTicks + todayHtml + '</div></div>' +
+      (todayOffset !== null ? '<div class="tl-today-line" aria-hidden="true"></div>' : '') +
+      '<svg class="dep-svg" id="depSvg" width="' + totalWidth + '"></svg>' +
+      '<div class="tl-row tl-header-row"><div class="tl-label">' +
+        (state.groupBy === "project" ? '项目 / 任务' : '责任人 / 任务') +
+      '</div><div class="tl-track">' + headerTicks + '</div></div>' +
       rowsHtml +
     '</div>';
 
   document.getElementById("tabContent").innerHTML = html;
 
+  document.querySelectorAll("[data-tl-group]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var index = btn.getAttribute("data-tl-group");
+      var key = groups[+index].key;
+      if(timelineCollapsed.has(key)) timelineCollapsed.delete(key);
+      else timelineCollapsed.add(key);
+      renderAll();
+      document.querySelector('[data-tl-group="' + index + '"]').focus({ preventScroll: true });
+    });
+  });
+  document.getElementById("fToggleCompact").addEventListener("click", function(){
+    state.timelineCompact = !state.timelineCompact;
+    timelineScrollTop = 0;
+    renderAll();
+    document.getElementById("fToggleCompact").focus({ preventScroll: true });
+  });
   document.querySelectorAll(".segmented button[data-group]").forEach(function(btn){
     btn.addEventListener("click", function(){
       state.groupBy = btn.getAttribute("data-group");
+      timelineScrollTop = 0;
       renderAll();
     });
   });
@@ -3903,14 +4060,20 @@ function renderTimelineTab(conflictsInfo){
     } else if(todayOffset !== null){
       scrollTimelineToToday(todayOffset, false);
     }
-    tbl.addEventListener("scroll", function(){ timelineScrollLeft = tbl.scrollLeft; });
+    tbl.scrollTop = timelineScrollTop;
+    timelineScrollTop = tbl.scrollTop;
+    tbl.addEventListener("scroll", function(){
+      timelineScrollLeft = tbl.scrollLeft;
+      timelineScrollTop = tbl.scrollTop;
+    });
   }
 
   // Draw dependency connectors (Visio-style orthogonal routing) after layout settles.
   // Only in project grouping and when enabled.
-  if(state.groupBy === "project" && state.showDeps){
-    // rAF ensures the DOM has laid out so we can measure offsets.
-    requestAnimationFrame(function(){ drawDependencyLines(cpm); });
+  if(state.groupBy === "project" && (state.showDeps || state.showCP)){
+    requestAnimationFrame(function(){
+      if(tbl.isConnected) drawDependencyLines(cpm);
+    });
   }
 }
 
@@ -3918,48 +4081,43 @@ function renderTimelineTab(conflictsInfo){
 function scrollTimelineToToday(todayOffset, smooth){
   var tbl = document.getElementById("timelineTable");
   if(!tbl) return;
-  var LABEL_W = 172;
+  var labelWidth = tbl.querySelector(".tl-header-row .tl-label").offsetWidth;
   // Put today roughly 1/3 from the left so upcoming work is visible.
-  var target = LABEL_W + todayOffset - (tbl.clientWidth - LABEL_W) / 3;
-  if(target < 0) target = 0;
+  var target = Math.max(0, todayOffset - (tbl.clientWidth - labelWidth) / 3);
   if(smooth && typeof tbl.scrollTo === "function"){
     tbl.scrollTo({ left: target, behavior: "smooth" });
   } else {
     tbl.scrollLeft = target;
   }
-  timelineScrollLeft = target;
+  timelineScrollLeft = tbl.scrollLeft;
 }
 
 // Click-and-drag anywhere on the timeline background to pan horizontally.
 function enableTimelineDragScroll(){
   var tbl = document.getElementById("timelineTable");
-  if(!tbl || tbl.dataset.dragBound === "1") return;
-  tbl.dataset.dragBound = "1";
+  var activePointer = null, startX = 0, startScroll = 0;
 
-  var dragging = false, startX = 0, startScroll = 0, moved = false;
-
-  tbl.addEventListener("mousedown", function(e){
-    if(e.button !== 0) return;
-    // Don't hijack drags that start on a task bar — those are click targets.
-    if(e.target.closest(".bar")) return;
-    dragging = true; moved = false;
-    startX = e.pageX;
+  tbl.addEventListener("pointerdown", function(e){
+    if(e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button, .tl-label")) return;
+    var rect = tbl.getBoundingClientRect();
+    if(e.clientY - rect.top >= tbl.clientHeight + tbl.clientTop ||
+       e.clientX - rect.left >= tbl.clientWidth + tbl.clientLeft) return;
+    activePointer = e.pointerId;
+    startX = e.clientX;
     startScroll = tbl.scrollLeft;
+    tbl.setPointerCapture(e.pointerId);
+  });
+  tbl.addEventListener("pointermove", function(e){
+    if(e.pointerId !== activePointer) return;
+    var dx = e.clientX - startX;
+    if(Math.abs(dx) <= 3 && !tbl.classList.contains("dragging")) return;
     tbl.classList.add("dragging");
-  });
-  window.addEventListener("mousemove", function(e){
-    if(!dragging) return;
-    var dx = e.pageX - startX;
-    if(Math.abs(dx) > 3) moved = true;
     tbl.scrollLeft = startScroll - dx;
-    timelineScrollLeft = tbl.scrollLeft;
-    if(moved) e.preventDefault();
+    e.preventDefault();
   });
-  window.addEventListener("mouseup", function(){
-    if(!dragging) return;
-    dragging = false;
+  tbl.addEventListener("lostpointercapture", function(){
+    activePointer = null;
     tbl.classList.remove("dragging");
-    if(moved) suppressNextBarClick = true;
   });
   // Shift+wheel / trackpad horizontal scroll already works natively.
 }
@@ -3984,7 +4142,7 @@ function drawDependencyLines(cpmIn){
     if(!info) continue;
     var rowEl = laneEl.parentElement ? laneEl.parentElement.parentElement : null;   // .lane -> .tl-track -> .tl-row
     if(!rowEl) continue;
-    var yMid = rowEl.offsetTop + TL_BAR_TOP + TL_BAR_H / 2;
+    var yMid = rowEl.offsetTop + rowEl.clientHeight / 2;
     for(var ii = 0; ii < info.items.length; ii++){
       var m = info.items[ii];
       geo[m.id] = { x: tlBarX(m, range), w: tlBarW(m, range), yMid: yMid };
@@ -3992,7 +4150,7 @@ function drawDependencyLines(cpmIn){
   }
 
   // Size the svg to cover the full scroll height/width.
-  var totalW = table.scrollWidth - TL_LABEL_W;
+  var totalW = table.querySelector(".tl-header-row .tl-track").offsetWidth;
   var totalH = table.scrollHeight;
   svg.setAttribute("height", totalH);
   svg.setAttribute("width", totalW > 0 ? totalW : table.scrollWidth);
@@ -4020,11 +4178,11 @@ function drawDependencyLines(cpmIn){
       var from = geo[depId];
       if(!from) return;                 // prereq not on timeline
       var dep = getTask(depId);
-      // "broken" if dependent starts before prereq ends (dependent left edge < prereq right edge)
-      var broken = (to.x < from.x + from.w - 1);
+      var broken = dep && t.start <= dep.end;
       // critical connector: both ends on the critical path (and CP display on)
       var ci1 = cpm.tasks[depId], ci2 = cpm.tasks[t.id];
       var isCP = cpOn && ci1 && ci1.critical && ci2 && ci2.critical;
+      if(!state.showDeps && !isCP) return;
       // start point: right-center of prereq bar; end point: left-center of dependent bar
       var x1 = from.x + from.w, y1 = from.yMid;
       var x2 = to.x, y2 = to.yMid;
@@ -4336,7 +4494,7 @@ function renderOwnersTab(conflictsInfo){
         '<span class="swatch" style="background:' + projColor(m.projectId) + '"></span>' +
         '<span class="ms-title">' + (m.isMilestone ? '<span class="ms-tag">◆</span>' : '') + escapeHtml(projName(m.projectId)) + ' · ' + escapeHtml(m.title) + '</span>' +
         '<span class="pill ' + m.status + '">' + STATUS_LABEL[m.status] + '</span>' +
-        '<span class="ms-dates">' + fmtShort(m.start) + '–' + fmtShort(m.end) + '</span>' +
+        '<span class="ms-dates">' + (m.start && m.end ? fmtShort(m.start) + '–' + fmtShort(m.end) : '未排期') + '</span>' +
         (isConflict ? '<span style="color:var(--accent-crit);font-size:12px;">⚠ 冲突</span>' : '') +
         '</div>';
     }).join("");
@@ -4364,13 +4522,28 @@ function renderAll(){
 }
 
 /* ---------- top-level events ---------- */
+document.getElementById("conflictPanel").addEventListener("click", function(e){
+  var taskLink = e.target.closest("[data-open-task]");
+  if(taskLink){
+    var task = getTask(taskLink.getAttribute("data-open-task"));
+    if(task){
+      taskLink.focus({ preventScroll: true });
+      openMilestoneModal(task);
+    }
+    return;
+  }
+  if(e.target.closest("[data-goto-proj]")){
+    state.activeTab = "projects";
+    renderAll();
+    document.querySelector(".tab.active").focus({ preventScroll: true });
+  }
+});
+
 // One delegated click handler for every task opener in every view. Binding a listener per
 // bar / per row used to mean thousands of listeners attached on each re-render.
 document.getElementById("tabContent").addEventListener("click", function(e){
   var el = e.target.closest ? e.target.closest("[data-open-ms]") : null;
   if(!el) return;
-  // A pan that ended over a bar shouldn't also open the editor.
-  if(suppressNextBarClick){ suppressNextBarClick = false; return; }
   e.stopPropagation();
   var m = getTask(el.getAttribute("data-open-ms"));
   if(m) openMilestoneModal(m);
